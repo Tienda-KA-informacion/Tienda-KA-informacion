@@ -1197,3 +1197,53 @@ footer {
 footer p {
   font-size: 0.78rem;
 }
+
+/* ============================================
+   PARIDAD EXACTA PC = TELÉFONO EN CUALQUIER PANTALLA
+   (Safe Areas iOS/Android + 100dvh + clamp())
+   ============================================ */
+html {
+  background-color: #050505 !important;
+  display: flex !important;
+  justify-content: center !important;
+  min-height: 100dvh !important;
+  overscroll-behavior-y: none;
+}
+
+body {
+  width: 100% !important;
+  max-width: 430px !important;
+  min-width: 0 !important;
+  min-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  background-attachment: scroll !important;
+}
+
+.titulo-animado {
+  font-size: clamp(1.15rem, 5vw, 1.45rem) !important;
+}
+
+.seccion-productos h2,
+section h2 {
+  font-size: clamp(1.05rem, 4.5vw, 1.25rem) !important;
+}
+
+#vales-float {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  left: max(10px, calc(50% - 203px)) !important;
+}
+
+#mensajeria-float {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+  right: max(10px, calc(50% - 203px)) !important;
+}
+
+#vales-view-overlay {
+  width: 100% !important;
+  max-width: 430px !important;
+  height: 100dvh !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
