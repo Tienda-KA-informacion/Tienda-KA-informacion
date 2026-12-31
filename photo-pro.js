@@ -908,4 +908,144 @@
       })
       .catch(function () {});
   });
+  // 17. MOTOR GEOESPACIAL HIPER-CERTERO LA HABANA (Leaflet 1.9.4 + Turf.js 7.1 + Nominatim + Fuse.js)
+  var habanaMap = null;
+  var habanaMarker = null;
+  var tarifasFuse = null;
+  var tarifasList = [];
+  var LA_PALMA_COORDS = [-82.3661, 23.0638]; // [lng, lat] Base La Palma, Arroyo Naranjo
+
+  function buscarTarifaZona(texto) {
+    if (!texto || !tarifasFuse) return null;
+    var res = tarifasFuse.search(texto);
+    return res && res.length ? res[0].item : null;
+  }
+
+  function inicializarMapaHabana() {
+    var mapEl = document.getElementById('habana-geo-map');
+    if (!mapEl || !window.L) return;
+    if (habanaMap) {
+      setTimeout(function () { habanaMap.invalidateSize(); }, 200);
+      return;
+    }
+    habanaMap = L.map('habana-geo-map', {
+      center: [23.1136, -82.3666],
+      zoom: 12,
+      maxBounds: [[22.88, -82.58], [23.24, -82.08]]
+    });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '© OpenStreetMap'
+    }).addTo(habanaMap);
+
+    // Marcador base en La Palma
+    L.circleMarker([23.0638, -82.3661], {
+      radius: 7, color: '#d4af37', fillColor: '#d4af37', fillOpacity: 0.9
+    }).addTo(habanaMap).bindPopup('🏪 Base Tienda K&A (La Palma)');
+
+    // Tocar cualquier punto del mapa para localizar con precisión
+    habanaMap.on('click', async function (e) {
+      var lat = e.latlng.lat;
+      var lng = e.latlng.lng;
+      mostrarPinGeo(lat, lng, 'Punto seleccionado en el mapa');
+      try {
+        var r = await fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng + '&zoom=16&addressdetails=1');
+        var d = await r.json();
+        if (d && d.display_name) {
+          var zona = (d.address && (d.address.suburb || d.address.city_district || d.address.town || d.address.neighbourhood)) || d.display_name;
+          mostrarPinGeo(lat, lng, d.display_name, zona);
+        }
+      } catch (err) {}
+    });
+  }
+
+  function mostrarPinGeo(lat, lng, label, zonaDetectada) {
+    if (habanaMap && window.L) {
+      if (habanaMarker) habanaMap.removeLayer(habanaMarker);
+      habanaMarker = L.marker([lat, lng]).addTo(habanaMap).bindPopup(label).openPopup();
+      habanaMap.setView([lat, lng], 15);
+    }
+    var kmTxt = '';
+    if (window.turf && turf.distance) {
+      var km = turf.distance(LA_PALMA_COORDS, [lng, lat], { units: 'kilometers' });
+      kmTxt = km.toFixed(1) + ' km desde La Palma';
+    }
+    var tarifa = buscarTarifaZona(zonaDetectada || label);
+    var box = document.getElementById('geo-precision-result');
+    if (box) {
+      box.style.display = 'block';
+      box.innerHTML =
+        '<div style="color:#d4af37;font-weight:800;margin-bottom:4px;">📍 Localización Exacta (La Habana)</div>' +
+        '<div style="color:#eee;font-size:0.8rem;margin-bottom:4px;">' + label + '</div>' +
+        (kmTxt ? '<div style="color:#4CAF50;font-size:0.8rem;font-weight:700;">📏 Distancia: ' + kmTxt + '</div>' : '') +
+        (tarifa ? '<div style="color:#d4af37;font-size:0.84rem;font-weight:800;margin-top:4px;">💰 Tarifa sugerida (' + tarifa.municipio + '): ' + tarifa.precio + '</div>' : '') +
+        '<a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" style="display:inline-block;margin-top:6px;color:#64b5f6;font-size:0.78rem;text-decoration:underline;">Abrir en Google Maps ↗</a>';
+    }
+  }
+
+  window.buscarDireccionGeoPro = async function () {
+    var input = document.getElementById('direccion-input');
+    var q = input ? input.value.trim() : '';
+    if (q.length < 3) return;
+    inicializarMapaHabana();
+    if (!navigator.onLine) {
+      var tOff = buscarTarifaZona(q);
+      if (tOff) {
+        var box = document.getElementById('geo-precision-result');
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = '<div style="color:#ffaa00;font-weight:700;">📡 Modo Offline · Zona detectada: ' + tOff.municipio + ' → 💰 ' + tOff.precio + '</div>';
+        }
+      }
+      return;
+    }
+    try {
+      var url = 'https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&countrycodes=cu&viewbox=-82.55,23.22,-82.10,22.90&bounded=1&q=' + encodeURIComponent(q + ', La Habana, Cuba');
+      var res = await fetch(url);
+      var arr = await res.json();
+      if (arr && arr.length) {
+        var hit = arr[0];
+        var zona = (hit.address && (hit.address.suburb || hit.address.city_district || hit.address.neighbourhood || hit.address.town)) || q;
+        mostrarPinGeo(parseFloat(hit.lat), parseFloat(hit.lon), hit.display_name, zona);
+      }
+    } catch (e) {}
+  };
+
+  window.addEventListener('DOMContentLoaded', function () {
+    var body = document.getElementById('mensajeria-body');
+    if (body) {
+      var geoContainer = document.createElement('div');
+      geoContainer.style.cssText = 'margin-top:10px;';
+      geoContainer.innerHTML =
+        '<button type="button" onclick="buscarDireccionGeoPro()" style="width:100%;padding:8px 10px;border-radius:8px;border:none;background:linear-gradient(135deg,#d4af37,#b8921b);color:#000;font-weight:800;font-size:0.82rem;cursor:pointer;margin-bottom:8px;">' +
+        '🛰️ Localizar Exacto en Mapa de La Habana (Leaflet + Turf.js)</button>' +
+        '<div id="geo-precision-result" style="display:none;padding:8px 10px;border-radius:8px;background:#141414;border:1px solid #d4af37;margin-bottom:8px;"></div>' +
+        '<div id="habana-geo-map" style="width:100%;height:200px;border-radius:10px;border:1px solid #333;overflow:hidden;z-index:1;"></div>';
+      var resDir = document.getElementById('resultado-direccion');
+      if (resDir && resDir.parentNode) {
+        resDir.parentNode.insertBefore(geoContainer, resDir.nextSibling);
+      } else {
+        body.appendChild(geoContainer);
+      }
+    }
+
+    fetch('./config-web.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (cfg && Array.isArray(cfg.mensajeria) && window.Fuse) {
+          tarifasList = cfg.mensajeria;
+          tarifasFuse = new Fuse(tarifasList, { keys: ['municipio'], threshold: 0.4 });
+        }
+      })
+      .catch(function () {});
+
+    // Inicializar mapa al abrir el panel de mensajería
+    var origToggle = window.toggleMensajeria;
+    if (typeof origToggle === 'function') {
+      window.toggleMensajeria = function () {
+        origToggle();
+        setTimeout(inicializarMapaHabana, 250);
+      };
+    }
+  });
 })();
