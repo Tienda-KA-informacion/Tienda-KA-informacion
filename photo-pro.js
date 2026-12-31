@@ -1048,4 +1048,86 @@
       };
     }
   });
+  // 18. MOTOR ALGORÍTMICO ORAMA (BM25 + Tolerancia a errores tipográficos 100% Offline)
+  var oramaProductosDB = null;
+  var oramaZonasDB = null;
+
+  async function inicializarOramaMotor() {
+    if (!window.OramaEngine) return;
+    try {
+      // Índice Orama para Productos
+      if (typeof productosData !== 'undefined' && productosData) {
+        var docs = [];
+        ['electrodomesticos', 'combos'].forEach(function (cat) {
+          if (Array.isArray(productosData[cat])) {
+            productosData[cat].forEach(function (p) {
+              docs.push({
+                id: String(p.id),
+                name: String(p.name || ''),
+                price: String(p.description || ''),
+                desc: String(p.descripcion_larga || ''),
+                specs: Array.isArray(p.caracteristicas) ? p.caracteristicas.join(' ') : '',
+                category: cat
+              });
+            });
+          }
+        });
+        if (docs.length) {
+          oramaProductosDB = await window.OramaEngine.create({
+            schema: { id: 'string', name: 'string', price: 'string', desc: 'string', specs: 'string', category: 'string' }
+          });
+          await window.OramaEngine.insertMultiple(oramaProductosDB, docs);
+        }
+      }
+
+      // Índice Orama para las 68 Zonas y Tarifas de La Habana
+      if (Array.isArray(tarifasList) && tarifasList.length) {
+        oramaZonasDB = await window.OramaEngine.create({
+          schema: { municipio: 'string', precio: 'string' }
+        });
+        await window.OramaEngine.insertMultiple(oramaZonasDB, tarifasList.map(function (t) {
+          return { municipio: String(t.municipio || ''), precio: String(t.precio || '') };
+        }));
+      }
+    } catch (e) {
+      console.warn('Orama init:', e);
+    }
+  }
+
+  window.addEventListener('orama-ready', inicializarOramaMotor);
+  window.addEventListener('load', function () { setTimeout(inicializarOramaMotor, 800); });
+
+  // Mejorar búsqueda de productos con Orama BM25 (fallback a Fuse.js)
+  var prevFiltrar = window.filtrarProductos;
+  window.filtrarProductos = async function () {
+    var input = document.getElementById('buscar-producto');
+    var q = input ? input.value.trim() : '';
+    if (!q || !oramaProductosDB || !window.OramaEngine) {
+      if (typeof prevFiltrar === 'function') prevFiltrar();
+      return;
+    }
+    try {
+      var res = await window.OramaEngine.search(oramaProductosDB, {
+        term: q,
+        tolerance: 2,
+        limit: 100
+      });
+      var ids = new Set((res.hits || []).map(function (h) { return String(h.document.id); }));
+      document.querySelectorAll('.producto').forEach(function (card) {
+        card.style.display = ids.has(String(card.getAttribute('data-id'))) ? '' : 'none';
+      });
+    } catch (e) {
+      if (typeof prevFiltrar === 'function') prevFiltrar();
+    }
+  };
+
+  // Búsqueda algorítmica Orama para zonas de La Habana
+  window.buscarZonaOrama = async function (texto) {
+    if (!texto || !oramaZonasDB || !window.OramaEngine) return buscarTarifaZona(texto);
+    try {
+      var r = await window.OramaEngine.search(oramaZonasDB, { term: texto, tolerance: 2, limit: 1 });
+      if (r && r.hits && r.hits.length) return r.hits[0].document;
+    } catch (e) {}
+    return buscarTarifaZona(texto);
+  };
 })();
