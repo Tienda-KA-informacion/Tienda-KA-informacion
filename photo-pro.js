@@ -423,4 +423,128 @@
       card.style.display = idsMatch.has(String(id)) ? '' : 'none';
     });
   };
+  // 7. COMPARTIR FOTO COMPRIMIDA DIRECTO A WHATSAPP (browser-image-compression + Web Share API)
+  window.compartirFotoWhatsApp = async function () {
+    if (typeof productoActual === 'undefined' || !productoActual) return;
+    var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(productoActual) : [];
+    var idx = typeof fotoActualIndex !== 'undefined' ? fotoActualIndex : 0;
+    var url = fotos[idx] || fotos[0];
+    if (!url) return;
+
+    try {
+      toast('info', 'Optimizando foto para WhatsApp...');
+      var blob = await window.obtenerFotoDesdeBoveda(url);
+      var nombre = (productoActual.name || 'producto')
+        .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '')
+        .replace(/\s+/g, '_')
+        .substring(0, 40);
+
+      // Comprimir con browser-image-compression si está disponible (rápido para datos móviles)
+      var finalFile = new File([blob], nombre + '.jpg', { type: blob.type || 'image/jpeg' });
+      if (window.imageCompression) {
+        try {
+          var compressed = await window.imageCompression(finalFile, {
+            maxSizeMB: 0.35,
+            maxWidthOrHeight: 1280,
+            useWebWorker: false,
+            fileType: 'image/jpeg'
+          });
+          finalFile = new File([compressed], nombre + '.jpg', { type: 'image/jpeg' });
+        } catch (e) {}
+      }
+
+      var texto = '📦 ' + productoActual.name + '\n💰 ' + (productoActual.description || '') + '\n✨ Primera Mano';
+      if (navigator.canShare && navigator.canShare({ files: [finalFile] })) {
+        await navigator.share({
+          title: productoActual.name,
+          text: texto,
+          files: [finalFile]
+        });
+        toast('success', '¡Listo para enviar!');
+      } else if (window.saveAs) {
+        saveAs(finalFile, nombre + '_WA.jpg');
+        toast('success', 'Foto optimizada descargada (lista para WhatsApp)');
+      }
+    } catch (err) {
+      if (err && err.name !== 'AbortError') {
+        toast('error', 'Error preparando foto: ' + err.message);
+      }
+    }
+  };
+
+  // 8. GENERAR FICHA PROFESIONAL EN PDF (jsPDF 2.5.1 + Bóveda Offline)
+  window.descargarFichaPDF = async function () {
+    if (typeof productoActual === 'undefined' || !productoActual) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      toast('error', 'Biblioteca jsPDF aún cargando...');
+      return;
+    }
+
+    toast('info', 'Generando Ficha PDF...');
+    try {
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      // Fondo oscuro elegante + encabezado dorado
+      doc.setFillColor(13, 13, 13);
+      doc.rect(0, 0, 210, 297, 'F');
+      doc.setFillColor(212, 175, 55);
+      doc.rect(0, 0, 210, 22, 'F');
+
+      doc.setTextColor(0, 0, 0);
+      doc.setFontSize(18);
+      doc.setFont(undefined, 'bold');
+      doc.text('PRIMERA MANO - FICHA DE PRODUCTO', 105, 14, { align: 'center' });
+
+      // Título y precio
+      doc.setTextColor(212, 175, 55);
+      doc.setFontSize(16);
+      var tituloLines = doc.splitTextToSize(productoActual.name || 'Producto', 180);
+      doc.text(tituloLines, 15, 36);
+
+      var y = 36 + tituloLines.length * 8;
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(14);
+      doc.text('Precio: ' + (productoActual.description || 'Consultar'), 15, y);
+      y += 10;
+
+      // Foto principal desde bóveda offline o red
+      var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(productoActual) : [];
+      var idx = typeof fotoActualIndex !== 'undefined' ? fotoActualIndex : 0;
+      var url = fotos[idx] || fotos[0];
+      if (url) {
+        try {
+          var blob = await window.obtenerFotoDesdeBoveda(url);
+          var imgBitmap = await createImageBitmap(blob);
+          var c = document.createElement('canvas');
+          c.width = imgBitmap.width;
+          c.height = imgBitmap.height;
+          c.getContext('2d').drawImage(imgBitmap, 0, 0);
+          var dataUrl = c.toDataURL('image/jpeg', 0.88);
+          var ratio = Math.min(160 / c.width, 130 / c.height);
+          var w = c.width * ratio;
+          var h = c.height * ratio;
+          doc.addImage(dataUrl, 'JPEG', (210 - w) / 2, y, w, h);
+          y += h + 12;
+        } catch (e) {}
+      }
+
+      // Descripción larga
+      doc.setTextColor(210, 210, 210);
+      doc.setFontSize(11);
+      doc.setFont(undefined, 'normal');
+      var desc = productoActual.descripcion_larga || 'Producto disponible en Primera Mano.';
+      var descLines = doc.splitTextToSize(desc, 180);
+      doc.text(descLines, 15, y);
+
+      var nombre = (productoActual.name || 'producto')
+        .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '')
+        .replace(/\s+/g, '_')
+        .substring(0, 40);
+      doc.save(nombre + '_PrimeraMano.pdf');
+      toast('success', 'Ficha PDF descargada');
+    } catch (err) {
+      toast('error', 'Error generando PDF: ' + err.message);
+    }
+  };
 })();
