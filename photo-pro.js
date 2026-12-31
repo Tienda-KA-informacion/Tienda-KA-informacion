@@ -274,24 +274,38 @@
         });
       }
 
-      var cache = await caches.open('pm-fotos-offline-v5');
+      var cache = await caches.open('pm-fotos-offline-permanent');
       var ok = 0;
+      var nuevas = 0;
+      var yaExistian = 0;
       var totalBytes = 0;
       var batchSize = 6;
       for (var i = 0; i < urls.length; i += batchSize) {
         var batch = urls.slice(i, i + batchSize);
         await Promise.all(batch.map(async function (u) {
           try {
+            // Sincronización diferencial: si ya está en Dexie.js, NO gastar datos ni sobrescribir
+            if (vaultDB) {
+              var existingRec = await vaultDB.fotos.get(u);
+              if (existingRec && existingRec.blob) {
+                totalBytes += existingRec.size || existingRec.blob.size || 0;
+                yaExistian++;
+                ok++;
+                return;
+              }
+            }
             var blob = null;
-            var existing = await cache.match(u);
+            var existing = await caches.match(u);
             if (!existing) {
               var r = await fetch(u);
               if (r && r.ok) {
                 await cache.put(u, r.clone());
                 blob = await r.blob();
+                nuevas++;
               }
             } else {
               blob = await existing.blob();
+              yaExistian++;
             }
             if (blob && vaultDB) {
               totalBytes += blob.size || 0;
@@ -312,8 +326,8 @@
       if (window.Swal) {
         Swal.fire({
           icon: 'success',
-          title: '¡Bóveda Offline Lista!',
-          text: 'Se guardaron ' + ok + ' fotos (' + (totalBytes / 1048576).toFixed(1) + ' MB) en IndexedDB (Dexie.js) y Cache Storage.',
+          title: '¡Bóveda Sincronizada Sin Pérdidas!',
+          text: 'Total: ' + ok + ' fotos (' + (totalBytes / 1048576).toFixed(1) + ' MB). Nuevas: ' + nuevas + ' | Conservadas: ' + yaExistian + '. Tus datos y vales están intactos.',
           confirmButtonColor: '#d4af37',
           background: '#151515',
           color: '#fff'
@@ -578,15 +592,17 @@
       window.descargarCatalogoOffline();
     } else if (res.isDenied) {
       try {
+        // Solo vaciar caché de fotos; NUNCA borrar datos de Vales ni configuración del gestor
         if (vaultDB) {
           await vaultDB.fotos.clear();
-          await vaultDB.catalogo.clear();
         }
-        if (window.localforage) await localforage.clear();
-        if ('caches' in window) await caches.delete('pm-fotos-offline-v5');
+        if ('caches' in window) {
+          await caches.delete('pm-fotos-offline-permanent');
+          await caches.delete('pm-fotos-offline-v5');
+        }
         var btn = document.getElementById('btn-cache-offline');
         if (btn) btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline';
-        toast('success', 'Caché y bóveda vaciadas correctamente');
+        toast('success', 'Solo se limpiaron las fotos (tus datos y vales siguen intactos)');
       } catch (err) {
         toast('error', 'Error vaciando caché: ' + err.message);
       }
