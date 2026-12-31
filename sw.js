@@ -1,7 +1,8 @@
-// Service Worker v6.0.0 - Actualización Instantánea (Network-First para código, Cache-First para fotos)
-const CACHE_VERSION = 'v6.0.0';
-const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
-const PHOTO_CACHE = 'pm-fotos-offline-v5';
+// Service Worker v6.1.0 - Actualización Inteligente (3 Capas: Código, Fotos Permanentes, Datos Protegidos)
+const CACHE_VERSION = 'v6.1.0';
+const CACHE_NAME = `pm-app-shell-${CACHE_VERSION}`;
+const PHOTO_CACHE = 'pm-fotos-offline-permanent';
+const LEGACY_PHOTO_CACHE = 'pm-fotos-offline-v5';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -59,7 +60,8 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME && key !== PHOTO_CACHE) {
+          // NUNCA borrar las cachés de fotos del gestor; solo limpiar cachés viejas de código (app shell)
+          if (key !== CACHE_NAME && key !== PHOTO_CACHE && key !== LEGACY_PHOTO_CACHE) {
             return caches.delete(key);
           }
         })
