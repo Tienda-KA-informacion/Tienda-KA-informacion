@@ -1,10 +1,11 @@
-// Service Worker para Primera Mano Información de Gestores (PWA)
-const CACHE_VERSION = 'v3.1.0';
+// Service Worker para Primera Mano Información de Gestores + Vales (PWA Unificada)
+const CACHE_VERSION = 'v4.0.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
 
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
+  './vales.html',
   './manifest.json',
   './styles.css',
   './app.js',
