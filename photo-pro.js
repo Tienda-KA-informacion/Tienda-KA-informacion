@@ -547,4 +547,86 @@
       toast('error', 'Error generando PDF: ' + err.message);
     }
   };
+  // 9. GESTIONAR / VACIAR / ACTUALIZAR BÓVEDA OFFLINE (Dexie.js + Cache Storage + SweetAlert2)
+  window.gestionarBovedaOffline = async function () {
+    if (!window.Swal) return;
+    var count = 0;
+    var totalBytes = 0;
+    if (vaultDB) {
+      try {
+        var all = await vaultDB.fotos.toArray();
+        count = all.length;
+        all.forEach(function (f) { totalBytes += (f.size || 0); });
+      } catch (e) {}
+    }
+    var mb = (totalBytes / 1048576).toFixed(2);
+    var res = await Swal.fire({
+      title: 'Bóveda Offline (Dexie.js)',
+      html: '<p style="color:#ccc;font-size:0.9rem;">Fotos guardadas: <strong style="color:#d4af37;">' + count + '</strong><br>Espacio usado: <strong style="color:#25D366;">' + mb + ' MB</strong></p>',
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: '🔄 Actualizar Fotos',
+      denyButtonText: '🗑️ Vaciar Caché',
+      cancelButtonText: 'Cerrar',
+      confirmButtonColor: '#d4af37',
+      denyButtonColor: '#c62828',
+      background: '#151515',
+      color: '#fff'
+    });
+
+    if (res.isConfirmed) {
+      window.descargarCatalogoOffline();
+    } else if (res.isDenied) {
+      try {
+        if (vaultDB) {
+          await vaultDB.fotos.clear();
+          await vaultDB.catalogo.clear();
+        }
+        if (window.localforage) await localforage.clear();
+        if ('caches' in window) await caches.delete('pm-fotos-offline-v5');
+        var btn = document.getElementById('btn-cache-offline');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline';
+        toast('success', 'Caché y bóveda vaciadas correctamente');
+      } catch (err) {
+        toast('error', 'Error vaciando caché: ' + err.message);
+      }
+    }
+  };
+
+  // 10. COMPRESOR DE FOTOS ANTES DE DESCARGAR (browser-image-compression + FileSaver.js)
+  window.descargarFotoComprimida = async function () {
+    if (typeof productoActual === 'undefined' || !productoActual) return;
+    var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(productoActual) : [];
+    var idx = typeof fotoActualIndex !== 'undefined' ? fotoActualIndex : 0;
+    var url = fotos[idx] || fotos[0];
+    if (!url) return;
+
+    try {
+      toast('info', 'Comprimiendo foto...');
+      var blob = await window.obtenerFotoDesdeBoveda(url);
+      var origKB = (blob.size / 1024).toFixed(0);
+      var nombre = (productoActual.name || 'producto')
+        .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '')
+        .replace(/\s+/g, '_')
+        .substring(0, 40);
+
+      var file = new File([blob], nombre + '.jpg', { type: blob.type || 'image/jpeg' });
+      var outBlob = blob;
+      if (window.imageCompression) {
+        outBlob = await window.imageCompression(file, {
+          maxSizeMB: 0.2,
+          maxWidthOrHeight: 1080,
+          useWebWorker: false,
+          fileType: 'image/jpeg'
+        });
+      }
+      var newKB = (outBlob.size / 1024).toFixed(0);
+      if (window.saveAs) {
+        saveAs(outBlob, nombre + '_ligera.jpg');
+      }
+      toast('success', 'Descargada: ' + origKB + ' KB → ' + newKB + ' KB');
+    } catch (err) {
+      toast('error', 'Error comprimiendo: ' + err.message);
+    }
+  };
 })();
