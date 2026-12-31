@@ -1206,7 +1206,8 @@ html {
   background-color: #050505 !important;
   display: flex !important;
   justify-content: center !important;
-  min-height: 100dvh !important;
+  min-height: 100% !important;
+  height: 100% !important;
   overscroll-behavior-y: none;
 }
 
@@ -1214,7 +1215,7 @@ body {
   width: 100% !important;
   max-width: 430px !important;
   min-width: 0 !important;
-  min-height: 100dvh !important;
+  min-height: 100% !important;
   margin: 0 auto !important;
   padding-top: env(safe-area-inset-top, 0px) !important;
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
@@ -1222,12 +1223,12 @@ body {
 }
 
 .titulo-animado {
-  font-size: clamp(1.15rem, 5vw, 1.45rem) !important;
+  font-size: 1.35rem !important;
 }
 
 .seccion-productos h2,
 section h2 {
-  font-size: clamp(1.05rem, 4.5vw, 1.25rem) !important;
+  font-size: 1.15rem !important;
 }
 
 #vales-float {
@@ -1331,4 +1332,26 @@ section h2 {
   height: 100% !important;
   max-width: 430px !important;
   margin: 0 auto !important;
+}
+.swal2-container {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  padding: 12px !important;
+}
+.swal2-popup {
+  width: 92% !important;
+  max-width: 380px !important;
+  font-size: 0.9rem !important;
+}
+.viewer-container {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#toast-notificacion {
+  max-width: 360px !important;
+  right: 12px !important;
+  font-size: 0.85rem !important;
+  padding: 10px 14px !important;
 }
