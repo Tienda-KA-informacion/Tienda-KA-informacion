@@ -2223,12 +2223,13 @@
       { regex: /\bedif(\d+)\b/gi, replacement: "Edif. $1", note: "Normalizado 'edif' → 'Edif.'" }
     ];
 
-    // Limpieza total de emojis (incluyendo 🪀 U+1FA80), Unicode matemático, asteriscos y prefijos de WhatsApp
+    // Limpieza total de emojis (incluyendo 🪀 U+1FA80), Unicode matemático, asteriscos y prefijos de WhatsApp (Algoritmo Precargar Vale General)
     function limpiarLineaVale(linea) {
       if (!linea) return '';
       let s = linea.trim();
-      // Quitar cabecera de WhatsApp: [8/12 4:22 p. m.] Tata:
+      // Quitar cabeceras de WhatsApp: [8/12 4:22 p. m.] Tata: y 8/12/2026, 16:22 - Tata:
       s = s.replace(/^\[\d{1,2}\/\d{1,2}[^\]]*\]\s*[^:]+:\s*/i, '');
+      s = s.replace(/^\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\s*-\s*[^:]+:\s*/i, '');
       // Convertir negritas/cursivas Unicode matemáticas a ASCII normal
       s = desnormalizarTextoUnicode(s);
       // Quitar TODOS los emojis (incluyendo 🪀 U+1FA80), selectores de variación y viñetas
@@ -2238,10 +2239,62 @@
       return s;
     }
 
-    // Extractor universal de campos (separa etiquetas pegadas en una misma línea, acumula multilínea, NUNCA corta números)
+    // Separador inteligente en lote (basado en "Precargar Vale General" de Gestores Bot)
+    function separarValesMultiples(textoCompleto) {
+      if (!textoCompleto) return [];
+      const lineas = String(textoCompleto).split(/\r?\n/);
+      const bloques = [];
+      let bloqueActual = [];
+
+      const esInicioDeVale = (linea) => {
+        if (!linea) return false;
+        const lNorm = desnormalizarTextoUnicode(linea).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if (/factura\s+a\s+llenar/i.test(lNorm)) return true;
+        if (lNorm.includes('factura') && (lNorm.includes('gestor') || lNorm.includes('comercial'))) return true;
+        if (lNorm.includes('mensajeria') && (lNorm.includes('factura') || lNorm.includes('vale'))) return true;
+        return false;
+      };
+
+      const tieneEncabezadoWhatsApp = (linea) => {
+        if (!linea) return false;
+        const t = linea.trim();
+        return /^\[\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,\s*\d{1,2}:\d{2}(?::\d{2})?(?:\s*[ap]\.?\s*m\.?)?\]/i.test(t) ||
+               /^\[\d{1,2}\/\d{1,2}\s+\d{1,2}:\d{2}\s+[ap]\.?\s*m\.?\]/i.test(t) ||
+               /^\d{1,2}\/\d{1,2}\/\d{2,4},\s*\d{1,2}:\d{2}\s*-\s*/i.test(t);
+      };
+
+      for (let i = 0; i < lineas.length; i++) {
+        const l = lineas[i];
+        const esInicio = esInicioDeVale(l);
+        const esWA = tieneEncabezadoWhatsApp(l);
+        if (esInicio || (esWA && i + 1 < lineas.length && esInicioDeVale(lineas[i + 1]))) {
+          if (bloqueActual.length > 0) {
+            const txt = bloqueActual.join('\n').trim();
+            if (txt) bloques.push(txt);
+            bloqueActual = [];
+          }
+        }
+        bloqueActual.push(l);
+      }
+      if (bloqueActual.length > 0) {
+        const fin = bloqueActual.join('\n').trim();
+        if (fin) bloques.push(fin);
+      }
+
+      // Filtrar solo bloques que realmente parezcan un vale/factura
+      const validos = bloques.filter(b => {
+        const norm = desnormalizarTextoUnicode(b).toLowerCase();
+        return b.length >= 25 && /(?:factura|pedido|articulo|precio|cliente|mensajeria|comercial|gestor)/i.test(norm);
+      });
+      return validos.length > 0 ? validos : [textoCompleto];
+    }
+
+    // Extractor universal de campos (apoyado en separarValesMultiples de Precargar Vale General)
     function extraerCamposValeUniversal(rawInput) {
+      const bloques = separarValesMultiples(rawInput);
+      const fuentePrincipal = bloques[0] || rawInput;
       // Separar etiquetas que vengan pegadas en la misma línea (ej: "+53 5 1616388✨ Dirección del cliente:")
-      const preSeparado = String(rawInput || '')
+      const preSeparado = String(fuentePrincipal || '')
         .replace(/([^\n])([\p{Extended_Pictographic}]\s*(?:Fecha|Nombre|C\.?I\.?|#?(?:De\s+)?Tel[eé]fono|Direcci[oó]n|Pedido|Cantidad|Precio|M[eé]todo|Total|Dinero|Descontar))/gu, '$1\n$2');
 
       const lineasLimpias = preSeparado.split(/\r?\n/).map(limpiarLineaVale).filter(Boolean);
