@@ -689,17 +689,30 @@ window.addEventListener('appinstalled', function() {
 });
 
 if ('serviceWorker' in navigator) {
+  var _reloadingForSw = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function() {
+    if (_reloadingForSw) return;
+    _reloadingForSw = true;
+    window.location.reload();
+  });
+
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('sw.js').then(function(registration) {
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function(registration) {
       registration.addEventListener('updatefound', function() {
         var newWorker = registration.installing;
+        if (!newWorker) return;
         newWorker.addEventListener('statechange', function() {
           if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
             newWorker.postMessage({ action: 'skipWaiting' });
           }
         });
       });
-      registration.update();
+      registration.update().catch(function() {});
+      document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'visible') {
+          registration.update().catch(function() {});
+        }
+      });
     }).catch(function(err) {
       console.log('SW registro fallido:', err);
     });
