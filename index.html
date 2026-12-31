@@ -236,8 +236,8 @@
       cerrarVales(true);
     }
   });
-  if (window.location.hash === '#vales') {
-    window.addEventListener('load', abrirVales);
+  if (window.location.hash === '#vales' && window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
   }
 </script>
 </body>
