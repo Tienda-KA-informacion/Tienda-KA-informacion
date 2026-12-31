@@ -1,6 +1,7 @@
-// Service Worker para Primera Mano Información de Gestores + Vales (PWA Unificada)
-const CACHE_VERSION = 'v4.1.0';
+// Service Worker v5.0.0 - Primera Mano Información + Vales PM (APK Web 100% Offline)
+const CACHE_VERSION = 'v5.0.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
+const PHOTO_CACHE = 'pm-fotos-offline-v5';
 
 const ASSETS_TO_CACHE = [
   './',
@@ -9,6 +10,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './styles.css',
   './app.js',
+  './photo-pro.js',
   './direcciones-habana.js',
   './products.json',
   './icons/icon-192.png',
@@ -16,10 +18,33 @@ const ASSETS_TO_CACHE = [
   './icons/favicon.png'
 ];
 
+const CDN_LIBS_TO_CACHE = [
+  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.css',
+  'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.js',
+  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js',
+  'https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js',
+  'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js',
+  'https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  'https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js',
+  'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/dayjs.min.js',
+  'https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js'
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS_TO_CACHE);
+      // Pre-cachear bibliotecas CDN sin fallar la instalación si alguna tarda
+      await Promise.allSettled(
+        CDN_LIBS_TO_CACHE.map((url) =>
+          fetch(url, { mode: 'cors' }).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      );
     })
   );
   self.skipWaiting();
@@ -27,25 +52,46 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('Borrando caché antigua:', key);
+          if (key !== CACHE_NAME && key !== PHOTO_CACHE) {
             return caches.delete(key);
           }
         })
-      );
-    })
+      )
+    )
   );
   self.clients.claim();
 });
 
-// Network-First para documentos y products.json, Caché con fondo para estáticos
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   const requestUrl = new URL(event.request.url);
 
-  if (event.request.mode === 'navigate' || event.request.destination === 'document' || requestUrl.pathname.endsWith('products.json')) {
+  // Cache-First para fotos del catálogo (máxima velocidad y 100% offline)
+  if (/\.(webp|png|jpg|jpeg|gif)$/i.test(requestUrl.pathname)) {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((netRes) => {
+          if (netRes && netRes.status === 200) {
+            const clone = netRes.clone();
+            caches.open(PHOTO_CACHE).then((c) => c.put(event.request, clone));
+          }
+          return netRes;
+        });
+      })
+    );
+    return;
+  }
+
+  // Network-First para documentos y products.json con respaldo offline
+  if (
+    event.request.mode === 'navigate' ||
+    event.request.destination === 'document' ||
+    requestUrl.pathname.endsWith('products.json')
+  ) {
     event.respondWith(
       fetch(event.request)
         .then((networkResponse) => {
@@ -55,15 +101,14 @@ self.addEventListener('fetch', (event) => {
           }
           return networkResponse;
         })
-        .catch(() => {
-          return caches.match(event.request).then((cachedResponse) => {
-            return cachedResponse || caches.match('./index.html');
-          });
-        })
+        .catch(() =>
+          caches.match(event.request).then((cachedResponse) => cachedResponse || caches.match('./index.html'))
+        )
     );
     return;
   }
 
+  // Stale-While-Revalidate para scripts, CSS y bibliotecas CDN
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
