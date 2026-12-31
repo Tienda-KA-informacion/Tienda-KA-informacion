@@ -1,5 +1,5 @@
 // Service Worker v6.1.0 - Actualización Inteligente (3 Capas: Código, Fotos Permanentes, Datos Protegidos)
-const CACHE_VERSION = 'v6.7.0';
+const CACHE_VERSION = 'v6.8.0';
 const CACHE_NAME = `pm-app-shell-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-permanent';
 const LEGACY_PHOTO_CACHE = 'pm-fotos-offline-v5';
@@ -33,6 +33,7 @@ const CDN_LIBS_TO_CACHE = [
   'https://cdn.jsdelivr.net/npm/dexie@4.0.10/dist/dexie.min.js',
   'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
   'https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js',
+  'https://cdn.jsdelivr.net/npm/compressorjs@1.2.1/dist/compressor.min.js',
   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
   'https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js',
   'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/dayjs.min.js',
@@ -138,5 +139,21 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data && event.data.action === 'skipWaiting') {
     self.skipWaiting();
+  }
+});
+
+// Sincronización suave en segundo plano (Periodic Background Sync)
+// Actualiza products.json sin sobrecargar batería ni datos móviles
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag === 'pm-gentle-sync') {
+    event.waitUntil(
+      fetch('./products.json', { cache: 'no-store' })
+        .then((res) => {
+          if (res && res.ok) {
+            return caches.open(CACHE_NAME).then((c) => c.put('./products.json', res));
+          }
+        })
+        .catch(() => {})
+    );
   }
 });
