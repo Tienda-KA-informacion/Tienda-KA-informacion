@@ -1,5 +1,5 @@
 // Service Worker v5.0.0 - Primera Mano Información + Vales PM (APK Web 100% Offline)
-const CACHE_VERSION = 'v5.2.0';
+const CACHE_VERSION = 'v5.3.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-v5';
 
@@ -28,6 +28,8 @@ const CDN_LIBS_TO_CACHE = [
   'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js',
   'https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js',
   'https://cdn.jsdelivr.net/npm/dexie@4.0.10/dist/dexie.min.js',
+  'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js',
+  'https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js',
   'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
   'https://cdn.jsdelivr.net/npm/decimal.js@10.4.3/decimal.min.js',
   'https://cdn.jsdelivr.net/npm/dayjs@1.11.13/dayjs.min.js',
