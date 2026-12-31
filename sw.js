@@ -1,5 +1,5 @@
 // Service Worker v5.0.0 - Primera Mano Información + Vales PM (APK Web 100% Offline)
-const CACHE_VERSION = 'v5.5.0';
+const CACHE_VERSION = 'v5.6.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-v5';
 
