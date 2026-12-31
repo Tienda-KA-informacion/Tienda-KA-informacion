@@ -690,4 +690,32 @@
   forzarVistaMovil();
   window.addEventListener('resize', forzarVistaMovil);
   window.addEventListener('orientationchange', forzarVistaMovil);
+  // 13. ACTUALIZADOR INTELIGENTE DE LA APP PRINCIPAL (Solo renueva código, NUNCA borra fotos ni datos)
+  window.actualizarAppPrincipal = async function () {
+    toast('info', 'Actualizando app principal...');
+    try {
+      // 1. Limpiar SOLO cachés de código (app-shell), conservando fotos permanentes y Dexie.js
+      if ('caches' in window) {
+        var keys = await caches.keys();
+        await Promise.all(
+          keys.map(function (k) {
+            if (k !== 'pm-fotos-offline-permanent' && k !== 'pm-fotos-offline-v5') {
+              return caches.delete(k);
+            }
+          })
+        );
+      }
+      // 2. Forzar actualización del Service Worker principal
+      if ('serviceWorker' in navigator) {
+        var regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(function (r) { return r.update(); }));
+      }
+      // 3. Recargar la página principal sin caché HTTP
+      var url = new URL(window.location.href);
+      url.searchParams.set('v', Date.now());
+      window.location.replace(url.toString());
+    } catch (err) {
+      window.location.reload();
+    }
+  };
 })();
