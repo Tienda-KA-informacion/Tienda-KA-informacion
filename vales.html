@@ -527,11 +527,37 @@
     /* Modal emergente para Datos del Gestor */
     .modal-overlay {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       width: 100%;
       height: 100%;
       background: rgba(0,0,0,0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      box-sizing: border-box;
+      z-index: 9000;
+    }
+    .modal-overlay .modal-content,
+    .modal-overlay > div {
+      width: 96% !important;
+      max-width: 400px !important;
+      max-height: 90% !important;
+      overflow-y: auto !important;
+      margin: auto !important;
+      box-sizing: border-box !important;
+    }
+    .swal2-container {
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 12px !important;
+    }
+    .swal2-popup {
+      width: 92% !important;
+      max-width: 380px !important;
+      font-size: 0.9rem !important;
+    }
       backdrop-filter: blur(5px);
       z-index: 1000;
       display: none;
