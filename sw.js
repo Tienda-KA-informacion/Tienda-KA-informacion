@@ -1,5 +1,5 @@
 // Service Worker v6.1.0 - Actualización Inteligente (3 Capas: Código, Fotos Permanentes, Datos Protegidos)
-const CACHE_VERSION = 'v7.0.0';
+const CACHE_VERSION = 'v7.1.0';
 const CACHE_NAME = `pm-app-shell-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-permanent';
 const LEGACY_PHOTO_CACHE = 'pm-fotos-offline-v5';
