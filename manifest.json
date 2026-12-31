@@ -1,7 +1,7 @@
 {
-  "name": "Primera Mano - Información de Gestores",
-  "short_name": "Gestores PM",
-  "description": "Plataforma oficial informativa, geolocalización de entregas y generador de vales de Primera Mano para gestores.",
+  "name": "Tienda K&A - Información de Gestores",
+  "short_name": "Tienda K&A",
+  "description": "Plataforma oficial informativa, geolocalización de entregas y generador de vales de Tienda K&A para gestores.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
