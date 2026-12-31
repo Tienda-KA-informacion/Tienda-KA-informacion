@@ -1,5 +1,5 @@
-// Service Worker v5.0.0 - Primera Mano Información + Vales PM (APK Web 100% Offline)
-const CACHE_VERSION = 'v5.6.0';
+// Service Worker v6.0.0 - Actualización Instantánea (Network-First para código, Cache-First para fotos)
+const CACHE_VERSION = 'v6.0.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-v5';
 
@@ -8,10 +8,10 @@ const ASSETS_TO_CACHE = [
   './index.html',
   './vales.html',
   './manifest.json',
-  './styles.css',
-  './app.js',
-  './photo-pro.js',
-  './direcciones-habana.js',
+  './styles.css?v=6.0.0',
+  './app.js?v=6.0.0',
+  './photo-pro.js?v=6.0.0',
+  './direcciones-habana.js?v=6.0.0',
   './products.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -42,7 +42,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(ASSETS_TO_CACHE);
-      // Pre-cachear bibliotecas CDN sin fallar la instalación si alguna tarda
       await Promise.allSettled(
         CDN_LIBS_TO_CACHE.map((url) =>
           fetch(url, { mode: 'cors' }).then((res) => {
@@ -73,8 +72,9 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const requestUrl = new URL(event.request.url);
+  const isSameOrigin = requestUrl.origin === self.location.origin;
 
-  // Cache-First para fotos del catálogo (máxima velocidad y 100% offline)
+  // 1. Cache-First para fotos del catálogo (instantáneas y 100% offline)
   if (/\.(webp|png|jpg|jpeg|gif)$/i.test(requestUrl.pathname)) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
@@ -91,14 +91,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-First para documentos y products.json con respaldo offline
+  // 2. NETWORK-FIRST (cache: 'no-store') para TODO el código local (HTML, CSS, JS, JSON)
+  //    Garantiza que SIEMPRE se vean los últimos cambios cuando hay internet, y usa caché si no hay red.
   if (
-    event.request.mode === 'navigate' ||
-    event.request.destination === 'document' ||
-    requestUrl.pathname.endsWith('products.json')
+    isSameOrigin &&
+    (event.request.mode === 'navigate' ||
+      /\.(html|css|js|json)$/i.test(requestUrl.pathname) ||
+      requestUrl.pathname.endsWith('/'))
   ) {
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: 'no-store' })
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
@@ -113,7 +115,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate para scripts, CSS y bibliotecas CDN
+  // 3. Cache-First con actualización en fondo para bibliotecas CDN externas
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       const fetchPromise = fetch(event.request)
