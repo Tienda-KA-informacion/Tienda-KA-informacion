@@ -1,5 +1,5 @@
 // Service Worker v5.0.0 - Primera Mano Información + Vales PM (APK Web 100% Offline)
-const CACHE_VERSION = 'v5.4.0';
+const CACHE_VERSION = 'v5.5.0';
 const CACHE_NAME = `pm-informacion-gestores-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-v5';
 
@@ -20,6 +20,8 @@ const ASSETS_TO_CACHE = [
 
 const CDN_LIBS_TO_CACHE = [
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+  'https://cdn.jsdelivr.net/npm/modern-normalize@3.0.1/modern-normalize.min.css',
+  'https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js',
   'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.css',
   'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.js',
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
