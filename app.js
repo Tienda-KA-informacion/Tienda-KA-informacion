@@ -52,8 +52,7 @@ function renderizarTodo(data) {
   main.innerHTML = '';
 
   seccionesConfig.forEach(function(sec) {
-    var productos = data[sec.key];
-    if (!productos || productos.length === 0) return;
+    var productos = data[sec.key] || [];
 
     var section = document.createElement('section');
     section.className = 'seccion-productos';
@@ -62,6 +61,15 @@ function renderizarTodo(data) {
     var h2 = document.createElement('h2');
     h2.textContent = sec.titulo;
     section.appendChild(h2);
+
+    if (productos.length === 0) {
+      var empty = document.createElement('div');
+      empty.style.cssText = 'padding:22px 14px;color:#aaa;font-size:0.88rem;background:rgba(255,255,255,0.03);border:1px dashed #444;border-radius:12px;margin:8px 4px;';
+      empty.innerHTML = '<i class="fa-solid fa-box-open" style="color:#d4af37;font-size:1.4rem;display:block;margin-bottom:8px;"></i>No hay productos cargados en esta sección todavía.';
+      section.appendChild(empty);
+      main.appendChild(section);
+      return;
+    }
 
     var btnCatZip = document.createElement('button');
     btnCatZip.className = 'btn-cat-zip';
