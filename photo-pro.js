@@ -668,23 +668,16 @@
       });
     }
   });
-  // 12. BLOQUEO ANTI "VISTA DE ORDENADOR" (Obliga siempre la vista móvil normal)
+  // 12. BLOQUEO ANTI "VISTA DE ORDENADOR" (Escala 100% a pantalla completa en teléfonos aunque activen Vista de ordenador)
   function forzarVistaMovil() {
-    var vp = document.querySelector('meta[name="viewport"]');
-    if (!vp) return;
     var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-    var sw = Math.min(window.screen.width || 430, window.screen.height || 430);
-    if (isTouch && window.innerWidth > 520 && sw > 0 && sw <= 600) {
-      var scale = (sw / 430).toFixed(3);
-      vp.setAttribute(
-        'content',
-        'width=430, initial-scale=' + scale + ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no, viewport-fit=cover'
-      );
+    var w = window.innerWidth || document.documentElement.clientWidth || 430;
+    if (isTouch && w > 500) {
+      // Chrome "Vista de ordenador" fuerza 980px: escalamos 430px -> w para que llene el 100% del teléfono igual que la vista normal
+      var factor = (w / 430);
+      document.documentElement.style.zoom = factor.toFixed(4);
     } else {
-      vp.setAttribute(
-        'content',
-        'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover'
-      );
+      document.documentElement.style.zoom = '1';
     }
   }
   forzarVistaMovil();
