@@ -13,6 +13,15 @@
   <title>Primera Mano - Información de Gestores</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Bibliotecas Pro (cacheadas 100% offline por sw.js v5.0.0) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 </head>
 <body>
 
@@ -60,6 +69,16 @@
       <a href="javascript:void(0)" onclick="abrirVales()" style="color:#d4af37;font-weight:700;">🧾 Vales PM</a>
     </div>
   </nav>
+  <!-- BARRA OFFLINE PRO (APK WEB SIN INTERNET) -->
+  <div id="offline-pro-bar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#0b0b0b;border-top:1px solid #262626;font-size:0.76rem;gap:8px;">
+    <span id="offline-status-badge" style="display:inline-flex;align-items:center;gap:6px;color:#ccc;">
+      <span id="offline-dot" style="width:8px;height:8px;border-radius:50%;background:#25D366;display:inline-block;"></span>
+      <span id="offline-status-text">En línea</span>
+    </span>
+    <button id="btn-cache-offline" onclick="descargarCatalogoOffline()" style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#d4af37;padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+      <i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline
+    </button>
+  </div>
 </div>
 
 <!-- PRODUCT SECTIONS - rendered dynamically by app.js -->
@@ -81,10 +100,21 @@
       <div id="product-thumbnails">
         <!-- Thumbnails generated dynamically -->
       </div>
-      <!-- Download current photo button -->
-      <button id="btn-download-photo" onclick="descargarFotoActual()">
-        <i class="fa-solid fa-download"></i> Descargar Foto
-      </button>
+      <!-- Download & Pro Photo Actions -->
+      <div id="pro-photo-actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:8px;">
+        <button id="btn-download-photo" onclick="descargarFotoActual()" style="margin:0;">
+          <i class="fa-solid fa-download"></i> Foto
+        </button>
+        <button id="btn-download-zip" onclick="descargarTodasFotosZip()" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;border:none;padding:10px 8px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;">
+          <i class="fa-solid fa-file-zipper"></i> Todas (ZIP)
+        </button>
+        <button id="btn-zoom-hd" onclick="abrirZoomHD()" style="background:linear-gradient(135deg,#333,#1a1a1a);color:#d4af37;border:1px solid #d4af37;padding:9px 8px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;">
+          <i class="fa-solid fa-magnifying-glass-plus"></i> Zoom HD
+        </button>
+        <button id="btn-card-png" onclick="descargarFichaImagen()" style="background:linear-gradient(135deg,#2196F3,#1565C0);color:#fff;border:none;padding:9px 8px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;">
+          <i class="fa-solid fa-image"></i> Ficha PNG
+        </button>
+      </div>
     </div>
     
     <div id="product-detail-info">
@@ -152,6 +182,7 @@
 
 <script src="direcciones-habana.js"></script>
 <script src="app.js"></script>
+<script src="photo-pro.js"></script>
 <script>
   function abrirVales() {
     var overlay = document.getElementById('vales-view-overlay');
