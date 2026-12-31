@@ -338,28 +338,6 @@
   ],
   "electrodomesticos": [
     {
-      "id": "prod_adipad7hq",
-      "name": "Cocina infrarroja 3500W",
-      "description": "💰 $32",
-      "image": "productos_nuevos/thumb_1779112309593_ru8f.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp"
-      ],
-      "caracteristicas": [
-        "Marca: Milexus",
-        "Potencia: 3500 Watts de calentamiento ultrarrápido",
-        "Voltaje: 110V / 60Hz",
-        "Compatibilidad: Apta para TODO tipo de ollas y sartenes (aluminio, acero, cristal, barro)",
-        "Control: Panel táctil digital + perilla reguladora y temporizador",
-        "Garantía: Incluida"
-      ]
-    },
-    {
       "id": "prod_qowx42nl9",
       "name": "olla de presión",
       "description": "✨ Trae una junta de repuesto",
