@@ -815,4 +815,62 @@
       window.location.reload();
     }
   };
+  // 15. MIS DATOS DEL GESTOR EN LA PANTALLA PRINCIPAL (Sincronizado 100% con Vales PM vía localStorage)
+  function actualizarEtiquetaGestor() {
+    var el = document.getElementById('main-gestor-nombre');
+    if (el) {
+      el.textContent = localStorage.getItem('gestor_nombre') || 'No configurado';
+    }
+  }
+  window.addEventListener('DOMContentLoaded', actualizarEtiquetaGestor);
+  window.addEventListener('storage', actualizarEtiquetaGestor);
+
+  window.abrirMisDatosPrincipal = async function () {
+    if (!window.Swal) return;
+    var nombre = localStorage.getItem('gestor_nombre') || '';
+    var ci = localStorage.getItem('gestor_ci') || '';
+    var tel = localStorage.getItem('gestor_tel') || '';
+    var notas = localStorage.getItem('gestor_notas_tarifas') || '';
+
+    var res = await Swal.fire({
+      title: '⚙️ Mis Datos de Gestor',
+      html:
+        '<div style="text-align:left;display:flex;flex-direction:column;gap:8px;">' +
+        '<label style="font-size:0.78rem;color:#d4af37;">Nombre completo</label>' +
+        '<input id="md-nombre" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + nombre.replace(/"/g, '&quot;') + '" placeholder="Tu nombre">' +
+        '<label style="font-size:0.78rem;color:#d4af37;">Carnet de Identidad</label>' +
+        '<input id="md-ci" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + ci.replace(/"/g, '&quot;') + '" placeholder="CI">' +
+        '<label style="font-size:0.78rem;color:#d4af37;">Teléfono</label>' +
+        '<input id="md-tel" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + tel.replace(/"/g, '&quot;') + '" placeholder="Teléfono">' +
+        '<label style="font-size:0.78rem;color:#d4af37;">Tarifas y Notas</label>' +
+        '<textarea id="md-notas" style="width:100%;min-height:70px;padding:8px;border-radius:6px;background:#1f1f1f;color:#fff;border:1px solid #444;font-size:0.85rem;" placeholder="Tarifas de mensajería o notas...">' + notas.replace(/</g, '&lt;') + '</textarea>' +
+        '</div>',
+      confirmButtonText: '💾 Guardar Datos',
+      confirmButtonColor: '#d4af37',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      background: '#151515',
+      color: '#fff',
+      preConfirm: function () {
+        return {
+          nombre: document.getElementById('md-nombre').value.trim(),
+          ci: document.getElementById('md-ci').value.trim(),
+          tel: document.getElementById('md-tel').value.trim(),
+          notas: document.getElementById('md-notas').value.trim()
+        };
+      }
+    });
+
+    if (res.isConfirmed && res.value) {
+      localStorage.setItem('gestor_nombre', res.value.nombre);
+      localStorage.setItem('gestor_ci', res.value.ci);
+      localStorage.setItem('gestor_tel', res.value.tel);
+      localStorage.setItem('gestor_notas_tarifas', res.value.notas);
+      if (window.sessionStorage) {
+        sessionStorage.setItem('gestor_notas_tarifas_backup', res.value.notas);
+      }
+      actualizarEtiquetaGestor();
+      toast('success', 'Datos guardados (sincronizados con Vales PM)');
+    }
+  };
 })();
