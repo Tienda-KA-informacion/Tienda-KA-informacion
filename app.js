@@ -43,7 +43,6 @@ function cargarProductos() {
 
 var seccionesConfig = [
   { key: 'electrodomesticos', titulo: '⚡ Electrodomésticos', id: 'electrodomesticos-section' },
-  { key: 'muebles', titulo: '🪑 Muebles', id: 'muebles-section' },
   { key: 'combos', titulo: '🛒 Combos y Tienda', id: 'combos-section' }
 ];
 
