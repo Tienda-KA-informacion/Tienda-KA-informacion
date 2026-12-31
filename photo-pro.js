@@ -7,13 +7,46 @@
 (function () {
   var viewerInstance = null;
 
-  // Configurar LocalForage (IndexedDB)
+  // Configurar LocalForage (IndexedDB) + Dexie.js Vault (Bóveda Offline de Fotos)
+  var vaultDB = null;
+  if (window.Dexie) {
+    vaultDB = new Dexie('PrimeraManoVaultDB');
+    vaultDB.version(1).stores({
+      catalogo: 'key, updatedAt',
+      fotos: 'url, size, savedAt'
+    });
+  }
+
+  async function actualizarContadorBoveda() {
+    if (!vaultDB) return;
+    try {
+      var count = await vaultDB.fotos.count();
+      var btn = document.getElementById('btn-cache-offline');
+      if (btn && count > 0) {
+        btn.innerHTML = '<i class="fa-solid fa-database"></i> ' + count + ' Fotos Offline';
+      }
+    } catch (e) {}
+  }
+
+  window.obtenerFotoDesdeBoveda = async function (url) {
+    if (vaultDB) {
+      try {
+        var rec = await vaultDB.fotos.get(url);
+        if (rec && rec.blob) return rec.blob;
+      } catch (e) {}
+    }
+    var r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.blob();
+  };
+
   if (window.localforage) {
     localforage.config({
       name: 'PrimeraManoGestoresDB',
       storeName: 'catalogo_offline'
     });
   }
+  window.addEventListener('DOMContentLoaded', actualizarContadorBoveda);
 
   // Indicador de estado Online / Offline
   function actualizarEstadoRed() {
@@ -243,28 +276,44 @@
 
       var cache = await caches.open('pm-fotos-offline-v5');
       var ok = 0;
+      var totalBytes = 0;
       var batchSize = 6;
       for (var i = 0; i < urls.length; i += batchSize) {
         var batch = urls.slice(i, i + batchSize);
         await Promise.all(batch.map(async function (u) {
           try {
+            var blob = null;
             var existing = await cache.match(u);
             if (!existing) {
               var r = await fetch(u);
-              if (r && r.ok) await cache.put(u, r);
+              if (r && r.ok) {
+                await cache.put(u, r.clone());
+                blob = await r.blob();
+              }
+            } else {
+              blob = await existing.blob();
+            }
+            if (blob && vaultDB) {
+              totalBytes += blob.size || 0;
+              await vaultDB.fotos.put({ url: u, blob: blob, size: blob.size || 0, savedAt: Date.now() });
             }
             ok++;
           } catch (e) {}
         }));
         var progEl = document.getElementById('swal-offline-prog');
-        if (progEl) progEl.textContent = ok + ' / ' + total + ' fotos';
+        if (progEl) progEl.textContent = ok + ' / ' + total + ' fotos (' + (totalBytes / 1048576).toFixed(1) + ' MB)';
       }
+
+      if (vaultDB) {
+        await vaultDB.catalogo.put({ key: 'products_json', data: data, updatedAt: Date.now() });
+      }
+      actualizarContadorBoveda();
 
       if (window.Swal) {
         Swal.fire({
           icon: 'success',
-          title: '¡Listo para usar sin internet!',
-          text: 'Se guardaron ' + ok + ' fotos y el catálogo completo en tu teléfono.',
+          title: '¡Bóveda Offline Lista!',
+          text: 'Se guardaron ' + ok + ' fotos (' + (totalBytes / 1048576).toFixed(1) + ' MB) en IndexedDB (Dexie.js) y Cache Storage.',
           confirmButtonColor: '#d4af37',
           background: '#151515',
           color: '#fff'
