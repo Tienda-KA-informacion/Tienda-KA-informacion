@@ -47,7 +47,7 @@
       background-color: #050505;
       display: flex;
       justify-content: center;
-      min-height: 100vh;
+      min-height: 100%;
     }
 
     body {
@@ -56,7 +56,7 @@
       color: #ffffff;
       width: 100%;
       max-width: 430px;
-      min-height: 100vh;
+      min-height: 100%;
       margin: 0 auto;
       padding-bottom: 50px;
       position: relative;
@@ -967,7 +967,7 @@
 
   <!-- Modal Visualizador de Tarifas y Notas Guardadas -->
   <div id="modal-ver-tarifas" class="modal-overlay">
-    <div class="modal-box" style="max-width: 440px; max-height: 88vh; display: flex; flex-direction: column;">
+    <div class="modal-box" style="max-width: 400px; max-height: 88%; display: flex; flex-direction: column;">
       <button class="modal-close" onclick="cerrarModalVerTarifas()">×</button>
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
         <span style="font-size:1.4rem;">💬</span>
@@ -995,7 +995,7 @@
 
   <!-- Modal Importar y Corregir Vale -->
   <div id="modal-importar" class="modal-overlay">
-    <div class="modal-box" style="max-width: 440px; max-height: 92vh; overflow-y: auto;">
+    <div class="modal-box" style="max-width: 400px; max-height: 90%; overflow-y: auto;">
       <button class="modal-close" onclick="cerrarModalImportar()">×</button>
       <h3>📥 Pegar, Corregir y Desglosar Vale</h3>
       <p style="color:#aaa; font-size:0.85rem; margin-bottom:15px; text-align:center;">
@@ -1045,7 +1045,7 @@
 
   <!-- Modal Historial Local Offline -->
   <div id="modal-historial" class="modal-overlay">
-    <div class="modal-box" style="max-width: 440px; max-height: 88vh; display: flex; flex-direction: column;">
+    <div class="modal-box" style="max-width: 400px; max-height: 88%; display: flex; flex-direction: column;">
       <button class="modal-close" onclick="cerrarModalHistorial()">×</button>
       <h3>📜 Historial de Vales (Offline)</h3>
       <div id="historial-lista" style="overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:10px; margin-top:10px;"></div>
