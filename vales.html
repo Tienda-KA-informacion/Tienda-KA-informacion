@@ -1844,10 +1844,10 @@
       // Recalcular siempre el total oficial (solo productos, sin mensajería) antes de enviar
       recalcularPreciosYTotales('r');
 
-      const e = '🏠'; // Casa oficial para Recoger en el Local
+      const e = '🏪'; // Casa oficial para Recoger en el Local
       const nota = document.getElementById('r-nota').value.trim();
 
-      let mensaje = "🏠 _Factura a llenar por los gestores (Recoger en el local)_\n\n";
+      let mensaje = "🏪 _Factura a llenar por los gestores (Recoger en el local)_\n\n";
 
       // Si hay nota importante opcional, se agrega al inicio
       if (nota) {
@@ -2375,19 +2375,19 @@
       let diseno = '';
       if (esRecoger) {
         diseno = [
-          '🏠 _Factura a llenar por los gestores (Recoger en el local)_',
-          notasExtra ? `🏠 _Nota:_ ${notasExtra}` : null,
-          `🏠 _Fecha:_ ${fecha}`,
-          `🏠 _Nombre del Cliente:_ ${nombre}`,
-          `🏠 _Teléfono del Cliente:_ ${telCli}`,
-          `🏠 _Pedido:_ ${pedido}`,
-          `🏠 _Cantidad:_ ${cantidad || '1'}`,
-          `🏠 _Precio del artículo:_ ${precioArt}`,
-          `🏠 _Método de pago:_ ${pago}`,
-          `🏠 _Dirección del local:_ ${dirLocal || 'Primera Mano'}`,
-          `🏠 _Nombre del gestor:_ ${gestor}`,
-          `🏠 _Teléfono del Gestor:_ ${telGestor}`,
-          `🏠 _Descontar al gestor:_ ${descGestor || 'no'}`
+          '🏪 _Factura a llenar por los gestores (Recoger en el local)_',
+          notasExtra ? `🏪 _Nota:_ ${notasExtra}` : null,
+          `🏪 _Fecha:_ ${fecha}`,
+          `🏪 _Nombre del Cliente:_ ${nombre}`,
+          `🏪 _Teléfono del Cliente:_ ${telCli}`,
+          `🏪 _Pedido:_ ${pedido}`,
+          `🏪 _Cantidad:_ ${cantidad || '1'}`,
+          `🏪 _Precio del artículo:_ ${precioArt}`,
+          `🏪 _Método de pago:_ ${pago}`,
+          `🏪 _Dirección del local:_ ${dirLocal || 'Primera Mano'}`,
+          `🏪 _Nombre del gestor:_ ${gestor}`,
+          `🏪 _Teléfono del Gestor:_ ${telGestor}`,
+          `🏪 _Descontar al gestor:_ ${descGestor || 'no'}`
         ].filter(Boolean).join('\n');
       } else {
         diseno = [
