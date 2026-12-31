@@ -1,5 +1,5 @@
 // ============================================
-// PRIMERA MANO INFORMACIÓN - APP.JS
+// TIENDA K&A INFORMACIÓN - APP.JS
 // Motor principal de la web informativa
 // ============================================
 
@@ -242,7 +242,7 @@ function abrirDetalle(prod, mostrarInfo) {
     if (prod.isAgotado) {
       descEl.innerHTML = '<span style="color:#f44336;font-weight:bold;">⚠️ Producto agotado actualmente</span>';
     } else {
-      descEl.textContent = prod.descripcion_larga || 'Producto disponible en Primera Mano.';
+      descEl.textContent = prod.descripcion_larga || 'Producto disponible en Tienda K&A.';
     }
   }
 
@@ -669,7 +669,7 @@ function instalarPwaApp() {
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function(choiceResult) {
       if (choiceResult.outcome === 'accepted') {
-        console.log('El usuario aceptó instalar la APK Web Gestores PM');
+        console.log('El usuario aceptó instalar la APK Web Tienda K&A');
       }
       deferredPrompt = null;
       if (installBar) installBar.classList.remove('visible');
@@ -689,7 +689,7 @@ function cerrarBarraInstalacion() {
 }
 
 window.addEventListener('appinstalled', function() {
-  console.log('Gestores PM instalada como app exitosamente');
+  console.log('Tienda K&A instalada como app exitosamente');
   var installBar = document.getElementById('install-pwa-bar');
   if (installBar) installBar.classList.remove('visible');
   deferredPrompt = null;
