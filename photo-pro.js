@@ -561,7 +561,7 @@
       toast('error', 'Error generando PDF: ' + err.message);
     }
   };
-  // 9. GESTIONAR / VACIAR / ACTUALIZAR BÓVEDA OFFLINE (Dexie.js + Cache Storage + SweetAlert2)
+  // 9. GESTIONAR / VACIAR / ACTUALIZAR / DESCARGAR TODA LA BÓVEDA OFFLINE (Dexie.js + JSZip + SweetAlert2)
   window.gestionarBovedaOffline = async function () {
     if (!window.Swal) return;
     var count = 0;
@@ -576,23 +576,33 @@
     var mb = (totalBytes / 1048576).toFixed(2);
     var res = await Swal.fire({
       title: 'Bóveda Offline (Dexie.js)',
-      html: '<p style="color:#ccc;font-size:0.9rem;">Fotos guardadas: <strong style="color:#d4af37;">' + count + '</strong><br>Espacio usado: <strong style="color:#25D366;">' + mb + ' MB</strong></p>',
+      html:
+        '<p style="color:#ccc;font-size:0.88rem;margin-bottom:12px;">Fotos guardadas: <strong style="color:#d4af37;">' + count + '</strong><br>Espacio usado: <strong style="color:#25D366;">' + mb + ' MB</strong></p>' +
+        '<button id="swal-btn-dl-all-zip" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer;margin-bottom:6px;">📦 Descargar TODAS las Fotos (ZIP)</button>',
       showDenyButton: true,
       showCancelButton: true,
-      confirmButtonText: '🔄 Actualizar Fotos',
-      denyButtonText: '🗑️ Vaciar Caché',
+      confirmButtonText: '🔄 Sincronizar Nuevas',
+      denyButtonText: '🗑️ Vaciar Fotos',
       cancelButtonText: 'Cerrar',
       confirmButtonColor: '#d4af37',
       denyButtonColor: '#c62828',
       background: '#151515',
-      color: '#fff'
+      color: '#fff',
+      didOpen: function () {
+        var btnAll = document.getElementById('swal-btn-dl-all-zip');
+        if (btnAll) {
+          btnAll.onclick = function () {
+            Swal.close();
+            window.descargarTodaLaBovedaZip();
+          };
+        }
+      }
     });
 
     if (res.isConfirmed) {
       window.descargarCatalogoOffline();
     } else if (res.isDenied) {
       try {
-        // Solo vaciar caché de fotos; NUNCA borrar datos de Vales ni configuración del gestor
         if (vaultDB) {
           await vaultDB.fotos.clear();
         }
@@ -601,7 +611,7 @@
           await caches.delete('pm-fotos-offline-v5');
         }
         var btn = document.getElementById('btn-cache-offline');
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline';
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i> Offline';
         toast('success', 'Solo se limpiaron las fotos (tus datos y vales siguen intactos)');
       } catch (err) {
         toast('error', 'Error vaciando caché: ' + err.message);
@@ -609,7 +619,50 @@
     }
   };
 
-  // 10. COMPRESOR DE FOTOS ANTES DE DESCARGAR (browser-image-compression + FileSaver.js)
+  // 9B. DESCARGAR TODAS LAS FOTOS DE LA BÓVEDA EN UN SOLO ZIP (JSZip + Dexie.js + FileSaver)
+  window.descargarTodaLaBovedaZip = async function () {
+    if (!window.JSZip || !window.saveAs) {
+      toast('error', 'Bibliotecas ZIP aún cargando...');
+      return;
+    }
+    try {
+      var recs = vaultDB ? await vaultDB.fotos.toArray() : [];
+      if (!recs.length) {
+        toast('warning', 'Primero pulsa "Sincronizar Nuevas" para llenar la bóveda');
+        return;
+      }
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Empaquetando Bóveda Completa...',
+          html: '<div id="swal-vault-zip-prog" style="color:#d4af37;font-weight:700;">0 / ' + recs.length + ' fotos</div>',
+          allowOutsideClick: false,
+          background: '#151515',
+          color: '#fff',
+          didOpen: function () { Swal.showLoading(); }
+        });
+      }
+      var zip = new JSZip();
+      for (var i = 0; i < recs.length; i++) {
+        var r = recs[i];
+        if (!r.blob) continue;
+        var cleanName = (r.url.split('/').pop() || ('foto_' + (i + 1) + '.webp')).split('?')[0];
+        zip.file(cleanName, r.blob);
+        var el = document.getElementById('swal-vault-zip-prog');
+        if (el && (i % 5 === 0 || i === recs.length - 1)) {
+          el.textContent = (i + 1) + ' / ' + recs.length + ' fotos';
+        }
+      }
+      var zipBlob = await zip.generateAsync({ type: 'blob' });
+      saveAs(zipBlob, 'PrimeraMano_Boveda_Completa_' + recs.length + '_fotos.zip');
+      if (window.Swal) Swal.close();
+      toast('success', 'ZIP completo descargado (' + recs.length + ' fotos)');
+    } catch (err) {
+      if (window.Swal) Swal.close();
+      toast('error', 'Error creando ZIP: ' + err.message);
+    }
+  };
+
+  // 10. COMPRESOR DE ÚLTIMA GENERACIÓN CON SELECTOR DE CALIDAD (browser-image-compression + Compressor.js + FileSaver)
   window.descargarFotoComprimida = async function () {
     if (typeof productoActual === 'undefined' || !productoActual) return;
     var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(productoActual) : [];
@@ -617,8 +670,31 @@
     var url = fotos[idx] || fotos[0];
     if (!url) return;
 
+    var calidad = 'media';
+    if (window.Swal) {
+      var pick = await Swal.fire({
+        title: 'Elige la Calidad de Descarga',
+        input: 'radio',
+        inputOptions: {
+          ultra: '⚡ Ultra Ligera (~80 KB · Ahorro máximo)',
+          media: '📱 Media WhatsApp (~200 KB · Equilibrada)',
+          alta: '✨ Alta HD (~500 KB · Máxima nitidez)',
+          original: '🖼️ Original (Sin compresión)'
+        },
+        inputValue: 'media',
+        confirmButtonText: 'Descargar',
+        confirmButtonColor: '#d4af37',
+        showCancelButton: true,
+        cancelButtonText: 'Cancelar',
+        background: '#151515',
+        color: '#fff'
+      });
+      if (!pick.isConfirmed) return;
+      calidad = pick.value || 'media';
+    }
+
     try {
-      toast('info', 'Comprimiendo foto...');
+      toast('info', 'Optimizando foto (' + calidad + ')...');
       var blob = await window.obtenerFotoDesdeBoveda(url);
       var origKB = (blob.size / 1024).toFixed(0);
       var nombre = (productoActual.name || 'producto')
@@ -626,25 +702,49 @@
         .replace(/\s+/g, '_')
         .substring(0, 40);
 
-      var file = new File([blob], nombre + '.jpg', { type: blob.type || 'image/jpeg' });
       var outBlob = blob;
-      if (window.imageCompression) {
+      var suffix = '_original.jpg';
+      if (calidad !== 'original' && window.imageCompression) {
+        var presets = {
+          ultra: { maxSizeMB: 0.08, maxWidthOrHeight: 720, initialQuality: 0.65, suffix: '_ultraligera.jpg' },
+          media: { maxSizeMB: 0.2, maxWidthOrHeight: 1080, initialQuality: 0.8, suffix: '_whatsapp.jpg' },
+          alta: { maxSizeMB: 0.5, maxWidthOrHeight: 1600, initialQuality: 0.9, suffix: '_HD.jpg' }
+        };
+        var p = presets[calidad] || presets.media;
+        suffix = p.suffix;
+        var file = new File([blob], nombre + '.jpg', { type: blob.type || 'image/jpeg' });
         outBlob = await window.imageCompression(file, {
-          maxSizeMB: 0.2,
-          maxWidthOrHeight: 1080,
+          maxSizeMB: p.maxSizeMB,
+          maxWidthOrHeight: p.maxWidthOrHeight,
+          initialQuality: p.initialQuality,
           useWebWorker: false,
           fileType: 'image/jpeg'
         });
       }
+
       var newKB = (outBlob.size / 1024).toFixed(0);
+      var ahorro = origKB > 0 ? Math.max(0, Math.round((1 - newKB / origKB) * 100)) : 0;
       if (window.saveAs) {
-        saveAs(outBlob, nombre + '_ligera.jpg');
+        saveAs(outBlob, nombre + suffix);
       }
-      toast('success', 'Descargada: ' + origKB + ' KB → ' + newKB + ' KB');
+      toast('success', origKB + ' KB → ' + newKB + ' KB (Ahorro ' + ahorro + '%)');
     } catch (err) {
       toast('error', 'Error comprimiendo: ' + err.message);
     }
   };
+
+  // 14. REGISTRO DE SINCRONIZACIÓN SUAVE EN SEGUNDO PLANO (Periodic Background Sync)
+  window.addEventListener('load', function () {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready.then(function (reg) {
+        if ('periodicSync' in reg) {
+          reg.periodicSync.register('pm-gentle-sync', {
+            minInterval: 12 * 60 * 60 * 1000 // Cada 12h suavemente sin gastar batería
+          }).catch(function () {});
+        }
+      }).catch(function () {});
+    }
+  });
   // 11. GESTOS TÁCTILES SWIPE EN FOTOS (Hammer.js 2.0.8)
   window.addEventListener('DOMContentLoaded', function () {
     var imgBox = document.getElementById('product-detail-img-container');
