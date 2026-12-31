@@ -11,13 +11,29 @@ var productosData = {};
 
 function cargarProductos() {
   fetch('products.json')
-    .then(function(resp) { return resp.json(); })
+    .then(function(resp) {
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      return resp.json();
+    })
     .then(function(data) {
       productosData = data;
+      if (window.localforage) {
+        localforage.setItem('products_json', data).catch(function() {});
+      }
       renderizarTodo(data);
+      if (window.inicializarIndiceFuse) window.inicializarIndiceFuse(data);
     })
     .catch(function(err) {
-      console.error('Error cargando productos:', err);
+      console.warn('Sin red para products.json, cargando desde IndexedDB...', err);
+      if (window.localforage) {
+        localforage.getItem('products_json').then(function(cachedData) {
+          if (cachedData) {
+            productosData = cachedData;
+            renderizarTodo(cachedData);
+            if (window.inicializarIndiceFuse) window.inicializarIndiceFuse(cachedData);
+          }
+        });
+      }
     });
 }
 
@@ -47,6 +63,17 @@ function renderizarTodo(data) {
     var h2 = document.createElement('h2');
     h2.textContent = sec.titulo;
     section.appendChild(h2);
+
+    var btnCatZip = document.createElement('button');
+    btnCatZip.className = 'btn-cat-zip';
+    btnCatZip.innerHTML = '<i class="fa-solid fa-file-zipper"></i> Descargar todas las fotos (' + productos.length + ')';
+    btnCatZip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;margin:0 auto 12px auto;padding:7px 14px;border-radius:8px;border:1px solid #d4af37;background:rgba(212,175,55,0.15);color:#d4af37;font-weight:700;font-size:0.78rem;cursor:pointer;';
+    btnCatZip.onclick = function() {
+      if (window.descargarCategoriaZip) {
+        window.descargarCategoriaZip(sec.key, sec.titulo);
+      }
+    };
+    section.appendChild(btnCatZip);
 
     var galeria = document.createElement('div');
     galeria.className = 'galeria';
@@ -342,29 +369,32 @@ window.toggleInfoPanel = toggleInfoPanel;
 // ========================================
 
 function descargarImagen(url, nombre) {
-  // Crear un link temporal para descargar
-  var link = document.createElement('a');
-
-  // Intentar obtener la imagen y descargarla como blob
+  var filename = limpiarNombreArchivo(nombre) + obtenerExtension(url);
   fetch(url)
     .then(function(response) {
+      if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.blob();
     })
     .then(function(blob) {
-      var blobUrl = URL.createObjectURL(blob);
-      link.href = blobUrl;
-      link.download = limpiarNombreArchivo(nombre) + obtenerExtension(url);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(blobUrl);
+      if (window.saveAs) {
+        window.saveAs(blob, filename);
+      } else {
+        var link = document.createElement('a');
+        var blobUrl = URL.createObjectURL(blob);
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      }
       mostrarNotificacion('✅ Descarga iniciada: ' + nombre);
     })
     .catch(function(err) {
-      // Fallback: abrir la imagen en nueva pestaña
       console.error('Error al descargar:', err);
+      var link = document.createElement('a');
       link.href = url;
-      link.download = limpiarNombreArchivo(nombre) + obtenerExtension(url);
+      link.download = filename;
       link.target = '_blank';
       document.body.appendChild(link);
       link.click();
