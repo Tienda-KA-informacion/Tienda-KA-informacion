@@ -2,26 +2,6 @@
   "combos": [],
   "electrodomesticos": [
     {
-      "id": "prod_omnv74ff2",
-      "name": "Inversor 3000w. 72 V",
-      "description": "💰 $120",
-      "image": "productos_nuevos/thumb_1779126080281_8nid.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779126080281_8nid.webp",
-        "productos_nuevos/thumb_1779126080281_8nid.webp",
-        "productos_nuevos/thumb_1779126080281_8nid.webp",
-        "productos_nuevos/thumb_1779126080281_8nid.webp"
-      ],
-      "caracteristicas": [
-        "Artículo verificado por Primera Mano",
-        "Ficha informativa y especificaciones técnicas",
-        "Soporte y consulta para entrega en La Habana",
-        "Imágenes disponibles en alta resolución para descarga"
-      ]
-    },
-    {
       "id": "prod_dsl8ggw8a",
       "name": "Pesas 200 kg con batería",
       "description": "💰 $100",
