@@ -1,5 +1,5 @@
 // Service Worker v6.1.0 - Actualización Inteligente (3 Capas: Código, Fotos Permanentes, Datos Protegidos)
-const CACHE_VERSION = 'v7.9.0';
+const CACHE_VERSION = 'v8.0.0';
 const CACHE_NAME = `pm-app-shell-${CACHE_VERSION}`;
 const PHOTO_CACHE = 'pm-fotos-offline-permanent';
 const LEGACY_PHOTO_CACHE = 'pm-fotos-offline-v5';
@@ -24,6 +24,9 @@ const CDN_LIBS_TO_CACHE = [
   'https://cdn.jsdelivr.net/npm/modern-normalize@3.0.1/modern-normalize.min.css',
   'https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js',
   'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.css',
+  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css',
+  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js',
+  'https://cdn.jsdelivr.net/npm/@turf/turf@7.1.0/turf.min.js',
   'https://cdn.jsdelivr.net/npm/viewerjs@1.11.6/dist/viewer.min.js',
   'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
   'https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js',
