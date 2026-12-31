@@ -873,4 +873,39 @@
       toast('success', 'Datos guardados (sincronizados con Vales PM)');
     }
   };
+  // 16. TARIFAS OFICIALES DE MENSAJERÍA EN VIVO (Cargadas desde config-web.json editable en localhost)
+  window.addEventListener('DOMContentLoaded', function () {
+    var body = document.getElementById('mensajeria-body');
+    if (!body) return;
+    fetch('./config-web.json')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (cfg) {
+        if (!cfg || !Array.isArray(cfg.mensajeria) || !cfg.mensajeria.length) return;
+        var wrap = document.createElement('div');
+        wrap.id = 'tarifas-oficiales-box';
+        wrap.style.cssText = 'margin-top:14px;border-top:1px solid #333;padding-top:10px;';
+        var rows = cfg.mensajeria.map(function (m) {
+          return '<div class="tarifa-row" data-zona="' + (m.municipio || '').toLowerCase() + '" style="display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px solid #222;font-size:0.8rem;">' +
+            '<span style="color:#eee;">• ' + (m.municipio || '') + '</span>' +
+            '<strong style="color:#d4af37;white-space:nowrap;">💰 ' + (m.precio || '') + '</strong>' +
+            '</div>';
+        }).join('');
+        wrap.innerHTML =
+          '<h4 style="color:#d4af37;font-size:0.88rem;margin-bottom:8px;">🚚 Tarifas Oficiales de Mensajería (' + cfg.mensajeria.length + ' zonas)</h4>' +
+          '<input id="filtro-tarifas-input" type="text" placeholder="🔍 Filtrar zona o municipio..." style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;font-size:0.82rem;margin-bottom:8px;">' +
+          '<div id="lista-tarifas-oficiales" style="max-height:220px;overflow-y:auto;background:#111;border:1px solid #2a2a2a;border-radius:8px;">' + rows + '</div>';
+        body.appendChild(wrap);
+
+        var fInput = document.getElementById('filtro-tarifas-input');
+        if (fInput) {
+          fInput.addEventListener('input', function () {
+            var q = fInput.value.trim().toLowerCase();
+            wrap.querySelectorAll('.tarifa-row').forEach(function (el) {
+              el.style.display = (!q || el.getAttribute('data-zona').indexOf(q) !== -1) ? 'flex' : 'none';
+            });
+          });
+        }
+      })
+      .catch(function () {});
+  });
 })();
