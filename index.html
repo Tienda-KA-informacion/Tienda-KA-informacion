@@ -81,6 +81,15 @@
       </button>
     </div>
   </div>
+  <!-- BARRA DE GESTOR (MIS DATOS SINCRONIZADA CON VALES PM) -->
+  <div id="main-gestor-bar" style="display:flex;align-items:center;justify-content:space-between;padding:6px 12px;background:#141414;border-top:1px solid #262626;font-size:0.78rem;gap:8px;">
+    <span style="color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+      👤 Gestor: <strong id="main-gestor-nombre" style="color:#d4af37;">No configurado</strong>
+    </span>
+    <button onclick="abrirMisDatosPrincipal()" style="background:linear-gradient(135deg,#222,#111);border:1px solid #d4af37;color:#d4af37;padding:4px 10px;border-radius:6px;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;">
+      ⚙️ Mis Datos
+    </button>
+  </div>
 </div>
 
 <!-- PRODUCT SECTIONS - rendered dynamically by app.js -->
