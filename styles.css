@@ -1319,12 +1319,20 @@ section h2 {
   object-fit: contain !important;
 }
 #mensajeria-panel {
-  width: calc(100% - 20px) !important;
-  max-width: 410px !important;
-  max-height: 75% !important;
+  top: 50% !important;
   left: 50% !important;
   right: auto !important;
-  transform: translateX(-50%) !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: 94% !important;
+  max-width: 405px !important;
+  max-height: 85% !important;
+  overflow-y: auto !important;
+}
+#product-detail-close {
+  top: 8px !important;
+  right: 8px !important;
+  z-index: 30 !important;
 }
 #vales-view-overlay {
   inset: 0 !important;
