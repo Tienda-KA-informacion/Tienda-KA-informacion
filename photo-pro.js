@@ -227,7 +227,7 @@
     }
 
     try {
-      var resp = await fetch('./products.json');
+      var resp = await fetch('./products.json', { cache: 'no-store' });
       var data = await resp.json();
 
       // Guardar catálogo en IndexedDB (LocalForage)
@@ -581,7 +581,7 @@
         '<button id="swal-btn-dl-all-zip" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer;margin-bottom:6px;">📦 Descargar TODAS las Fotos (ZIP)</button>',
       showDenyButton: true,
       showCancelButton: true,
-      confirmButtonText: '🔄 Sincronizar Nuevas',
+      confirmButtonText: '🔄 Actualizar Bóveda',
       denyButtonText: '🗑️ Vaciar Fotos',
       cancelButtonText: 'Cerrar',
       confirmButtonColor: '#d4af37',
@@ -670,18 +670,20 @@
     var url = fotos[idx] || fotos[0];
     if (!url) return;
 
-    var calidad = 'media';
+    var calidad = 'whatsapp';
     if (window.Swal) {
       var pick = await Swal.fire({
         title: 'Elige la Calidad de Descarga',
         input: 'radio',
         inputOptions: {
-          ultra: '⚡ Ultra Ligera (~80 KB · Ahorro máximo)',
-          media: '📱 Media WhatsApp (~200 KB · Equilibrada)',
-          alta: '✨ Alta HD (~500 KB · Máxima nitidez)',
-          original: '🖼️ Original (Sin compresión)'
+          extrema: '🪫 Ahorro Extremo (~45 KB · 540px)',
+          ultra: '⚡ Ultra Ligera (~85 KB · 720px)',
+          whatsapp: '📱 WhatsApp Estándar (~180 KB · 1080px)',
+          equilibrada: '⚖️ Alta Equilibrada (~350 KB · 1280px)',
+          hd: '✨ Full HD (~700 KB · 1920px)',
+          original: '🖼️ Original Sin Pérdida (100%)'
         },
-        inputValue: 'media',
+        inputValue: 'whatsapp',
         confirmButtonText: 'Descargar',
         confirmButtonColor: '#d4af37',
         showCancelButton: true,
@@ -690,7 +692,7 @@
         color: '#fff'
       });
       if (!pick.isConfirmed) return;
-      calidad = pick.value || 'media';
+      calidad = pick.value || 'whatsapp';
     }
 
     try {
@@ -706,11 +708,13 @@
       var suffix = '_original.jpg';
       if (calidad !== 'original' && window.imageCompression) {
         var presets = {
-          ultra: { maxSizeMB: 0.08, maxWidthOrHeight: 720, initialQuality: 0.65, suffix: '_ultraligera.jpg' },
-          media: { maxSizeMB: 0.2, maxWidthOrHeight: 1080, initialQuality: 0.8, suffix: '_whatsapp.jpg' },
-          alta: { maxSizeMB: 0.5, maxWidthOrHeight: 1600, initialQuality: 0.9, suffix: '_HD.jpg' }
+          extrema: { maxSizeMB: 0.045, maxWidthOrHeight: 540, initialQuality: 0.55, suffix: '_extrema.jpg' },
+          ultra: { maxSizeMB: 0.085, maxWidthOrHeight: 720, initialQuality: 0.65, suffix: '_ultraligera.jpg' },
+          whatsapp: { maxSizeMB: 0.18, maxWidthOrHeight: 1080, initialQuality: 0.78, suffix: '_whatsapp.jpg' },
+          equilibrada: { maxSizeMB: 0.35, maxWidthOrHeight: 1280, initialQuality: 0.85, suffix: '_equilibrada.jpg' },
+          hd: { maxSizeMB: 0.7, maxWidthOrHeight: 1920, initialQuality: 0.92, suffix: '_FullHD.jpg' }
         };
-        var p = presets[calidad] || presets.media;
+        var p = presets[calidad] || presets.whatsapp;
         suffix = p.suffix;
         var file = new File([blob], nombre + '.jpg', { type: blob.type || 'image/jpeg' });
         outBlob = await window.imageCompression(file, {
