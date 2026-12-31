@@ -2,26 +2,6 @@
   "combos": [],
   "electrodomesticos": [
     {
-      "id": "prod_adipad7hq",
-      "name": "Cocina infrarroja 3500W",
-      "description": "💰 $32",
-      "image": "productos_nuevos/thumb_1779112309593_ru8f.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp",
-        "productos_nuevos/thumb_1779112309593_ru8f.webp"
-      ],
-      "caracteristicas": [
-        "Artículo verificado por Primera Mano",
-        "Ficha informativa y especificaciones técnicas",
-        "Soporte y consulta para entrega en La Habana",
-        "Imágenes disponibles en alta resolución para descarga"
-      ]
-    },
-    {
       "id": "prod_qowx42nl9",
       "name": "olla de presión",
       "description": "✨ Trae una junta de repuesto",
