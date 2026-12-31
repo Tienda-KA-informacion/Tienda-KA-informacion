@@ -338,28 +338,6 @@
   ],
   "electrodomesticos": [
     {
-      "id": "prod_qowx42nl9",
-      "name": "olla de presión",
-      "description": "✨ Trae una junta de repuesto",
-      "image": "productos_nuevos/thumb_1779059323881_ihm6.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp"
-      ],
-      "caracteristicas": [
-        "Marca: Royal / Estándar",
-        "Capacidad: 7 Litros",
-        "Material: Aluminio reforzado de alta resistencia",
-        "Seguridad: Válvula reguladora de presión + válvula auxiliar de seguridad",
-        "Incluye: Junta de goma de sellado",
-        "Uso: Apta para cocina de gas, eléctrica e infrarroja"
-      ]
-    },
-    {
       "id": 1798738578765,
       "name": "Olla de Presión Royal 7 Litros",
       "description": "30 USD",
