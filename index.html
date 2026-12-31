@@ -78,9 +78,14 @@
       <span id="offline-dot" style="width:8px;height:8px;border-radius:50%;background:#25D366;display:inline-block;"></span>
       <span id="offline-status-text">En línea</span>
     </span>
-    <button id="btn-cache-offline" onclick="descargarCatalogoOffline()" style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#d4af37;padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
-      <i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline
-    </button>
+    <div style="display:inline-flex;align-items:center;gap:6px;">
+      <button id="btn-cache-offline" onclick="descargarCatalogoOffline()" style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#d4af37;padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline
+      </button>
+      <button id="btn-vault-manage" onclick="gestionarBovedaOffline()" title="Gestionar / Vaciar Bóveda Offline" style="background:#1c1c1c;border:1px solid #444;color:#ccc;padding:4px 8px;border-radius:6px;font-size:0.74rem;cursor:pointer;">
+        <i class="fa-solid fa-sliders"></i>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -122,6 +127,9 @@
         </button>
         <button id="btn-card-pdf" onclick="descargarFichaPDF()" style="background:linear-gradient(135deg,#c62828,#8e0000);color:#fff;border:none;padding:9px 8px;border-radius:8px;font-weight:700;font-size:0.84rem;cursor:pointer;">
           <i class="fa-solid fa-file-pdf"></i> Ficha PDF
+        </button>
+        <button id="btn-compress-dl" onclick="descargarFotoComprimida()" style="grid-column:span 2;background:linear-gradient(135deg,#ff9800,#e65100);color:#000;border:none;padding:9px 8px;border-radius:8px;font-weight:800;font-size:0.84rem;cursor:pointer;">
+          <i class="fa-solid fa-compress"></i> Descargar Foto Comprimida (Ligera)
         </button>
       </div>
     </div>
