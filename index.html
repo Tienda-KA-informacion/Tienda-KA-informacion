@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#d4af37">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gestores PM">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" href="icons/favicon.png">
+  <title>Primera Mano - Información de Gestores</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+</head>
+<body>
+
+<!-- BARRA DE INSTALACIÓN APK WEB (PWA) -->
+<div id="install-pwa-bar">
+  <span><i class="fa-solid fa-mobile-screen-button" style="color:#d4af37;"></i> Instalar <strong>Gestores PM</strong> en tu teléfono</span>
+  <button id="btn-install-pwa" onclick="instalarPwaApp()">
+    <i class="fa-solid fa-download"></i> Instalar App
+  </button>
+  <button id="btn-close-install-bar" onclick="cerrarBarraInstalacion()" title="Cerrar">✕</button>
+</div>
+
+<!-- STICKY HEADER -->
+<div id="sticky-header-container">
+  <div class="top-bar">
+    <div class="brand-container">
+      <img src="icons/icon-192.png" alt="Gestores PM" style="width:42px;height:42px;border-radius:10px;border:1px solid #d4af37;box-shadow:0 0 10px rgba(212,175,55,0.5);">
+      <h1 class="titulo-animado">Primera Mano <span style="font-size:0.5em;color:#ccc;">Gestores</span></h1>
+    </div>
+    <div class="search-container">
+      <i class="fa-solid fa-search"></i>
+      <input type="text" id="buscar-producto" placeholder="Buscar productos, fichas..." oninput="filtrarProductos()" onkeyup="filtrarProductos()">
+    </div>
+  </div>
+  <nav id="main-nav">
+    <div class="nav-item dropdown">
+      <a href="#electrodomesticos-section">⚡ Electrodomésticos <span class="dropdown-icon">▼</span></a>
+    </div>
+    <div class="nav-item dropdown">
+      <a href="#muebles-section">🪑 Muebles <span class="dropdown-icon">▼</span></a>
+    </div>
+    <div class="nav-item dropdown">
+      <a href="#combos-section">🛒 Combos y Tienda <span class="dropdown-icon">▼</span></a>
+      <div class="dropdown-content">
+        <a href="#carnicos">🥩 Cárnicos</a>
+        <a href="#agromercado">🌽 Agro y Mercado</a>
+        <a href="#confituras">🍯 Confituras</a>
+        <a href="#bebidas">🥤 Bebidas</a>
+        <a href="#aseo">🧴 Aseo y Limpieza</a>
+        <a href="#farmacia">💊 Farmacia</a>
+        <a href="#otros">📦 Otros</a>
+      </div>
+    </div>
+  </nav>
+</div>
+        <a href="#otros">📦 Otros</a>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<!-- PRODUCT SECTIONS - rendered dynamically by app.js -->
+<main id="contenido-principal">
+  <!-- Products loaded from products.json -->
+</main>
+
+<!-- PRODUCT DETAIL MODAL (supports up to 4 photos + info panel) -->
+<div id="product-detail-modal">
+  <div id="product-detail-content">
+    <button id="product-detail-close" onclick="cerrarDetalle()">✕</button>
+    
+    <div id="product-detail-left">
+      <!-- Main image -->
+      <div id="product-detail-img-container">
+        <img id="product-detail-img" src="" alt="Producto">
+      </div>
+      <!-- Thumbnail strip for up to 4 photos -->
+      <div id="product-thumbnails">
+        <!-- Thumbnails generated dynamically -->
+      </div>
+      <!-- Download current photo button -->
+      <button id="btn-download-photo" onclick="descargarFotoActual()">
+        <i class="fa-solid fa-download"></i> Descargar Foto
+      </button>
+    </div>
+    
+    <div id="product-detail-info">
+      <h2 id="product-detail-title"></h2>
+      <p id="product-detail-price" class="precio"></p>
+      <p id="product-detail-desc"></p>
+      
+      <!-- Info panel for product characteristics -->
+      <div id="product-info-panel">
+        <button id="btn-info-toggle" onclick="toggleInfoPanel()">
+          <i class="fa-solid fa-circle-info"></i> Información del Producto
+        </button>
+        <div id="info-content" style="display:none;">
+          <!-- Characteristics loaded dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTÓN FLOTANTE: SALTAR A VALES PM (ESQUINA INFERIOR IZQUIERDA) -->
+<a id="vales-float" href="https://web23456.github.io/vales/" target="_blank" rel="noopener noreferrer" title="Ir a Generador de Vales PM">
+  <i class="fa-solid fa-receipt"></i>
+  <span>Vales PM</span>
+</a>
+
+<!-- FLOATING MENSAJERÍA WIDGET -->
+<div id="mensajeria-float" onclick="toggleMensajeria()">
+  <i class="fa-solid fa-envelope"></i>
+  <span>Mensajería</span>
+</div>
+
+<!-- MENSAJERÍA PANEL -->
+<div id="mensajeria-panel" style="display:none;">
+  <div id="mensajeria-header">
+    <h3><i class="fa-solid fa-location-dot"></i> Mensajería - Verificador de Direcciones</h3>
+    <button onclick="toggleMensajeria()">✕</button>
+  </div>
+  <div id="mensajeria-body">
+    <p class="mensajeria-desc">Ingrese una dirección en La Habana y nuestro sistema identificará automáticamente el municipio y zona.</p>
+    <div class="mensajeria-input-group">
+      <input type="text" id="direccion-input" placeholder="Ej: Calle 23 esquina L, Vedado..." oninput="analizarDireccion()">
+      <button onclick="analizarDireccion()"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </div>
+    <div id="resultado-direccion"></div>
+    <div id="sugerencias-direccion"></div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2024 Primera Mano Información — Solo con fines informativos</p>
+  <p>Las imágenes son propiedad de sus respectivos dueños</p>
+</footer>
+
+<script src="direcciones-habana.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
