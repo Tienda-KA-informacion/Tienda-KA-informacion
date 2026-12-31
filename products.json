@@ -1,26 +1,5 @@
 {
   "combos": [],
-  "electrodomesticos": [
-    {
-      "id": "prod_qowx42nl9",
-      "name": "olla de presión",
-      "description": "✨ Trae una junta de repuesto",
-      "image": "productos_nuevos/thumb_1779059323881_ihm6.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp",
-        "productos_nuevos/thumb_1779059323881_ihm6.webp"
-      ],
-      "caracteristicas": [
-        "Artículo verificado por Primera Mano",
-        "Ficha informativa y especificaciones técnicas",
-        "Soporte y consulta para entrega en La Habana",
-        "Imágenes disponibles en alta resolución para descarga"
-      ]
-    }
-  ],
+  "electrodomesticos": [],
   "muebles": []
 }
