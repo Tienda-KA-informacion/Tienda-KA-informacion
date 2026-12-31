@@ -835,15 +835,15 @@
     var res = await Swal.fire({
       title: '⚙️ Mis Datos de Gestor',
       html:
-        '<div style="text-align:left;display:flex;flex-direction:column;gap:8px;">' +
-        '<label style="font-size:0.78rem;color:#d4af37;">Nombre completo</label>' +
-        '<input id="md-nombre" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + nombre.replace(/"/g, '&quot;') + '" placeholder="Tu nombre">' +
-        '<label style="font-size:0.78rem;color:#d4af37;">Carnet de Identidad</label>' +
-        '<input id="md-ci" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + ci.replace(/"/g, '&quot;') + '" placeholder="CI">' +
-        '<label style="font-size:0.78rem;color:#d4af37;">Teléfono</label>' +
-        '<input id="md-tel" class="swal2-input" style="margin:0;width:100%;font-size:0.9rem;background:#1f1f1f;color:#fff;border:1px solid #444;" value="' + tel.replace(/"/g, '&quot;') + '" placeholder="Teléfono">' +
-        '<label style="font-size:0.78rem;color:#d4af37;">Tarifas y Notas</label>' +
-        '<textarea id="md-notas" style="width:100%;min-height:70px;padding:8px;border-radius:6px;background:#1f1f1f;color:#fff;border:1px solid #444;font-size:0.85rem;" placeholder="Tarifas de mensajería o notas...">' + notas.replace(/</g, '&lt;') + '</textarea>' +
+        '<div style="text-align:left;display:flex;flex-direction:column;gap:10px;margin-top:6px;">' +
+        '<div><label style="display:block;font-size:0.78rem;color:#d4af37;margin-bottom:4px;font-weight:700;">Nombre completo</label>' +
+        '<input id="md-nombre" type="text" style="display:block;width:100%;height:38px;padding:8px 10px;border-radius:8px;font-size:0.88rem;background:#1f1f1f;color:#fff;border:1px solid #444;box-sizing:border-box;" value="' + nombre.replace(/"/g, '&quot;') + '" placeholder="Tu nombre"></div>' +
+        '<div><label style="display:block;font-size:0.78rem;color:#d4af37;margin-bottom:4px;font-weight:700;">Carnet de Identidad</label>' +
+        '<input id="md-ci" type="text" style="display:block;width:100%;height:38px;padding:8px 10px;border-radius:8px;font-size:0.88rem;background:#1f1f1f;color:#fff;border:1px solid #444;box-sizing:border-box;" value="' + ci.replace(/"/g, '&quot;') + '" placeholder="CI"></div>' +
+        '<div><label style="display:block;font-size:0.78rem;color:#d4af37;margin-bottom:4px;font-weight:700;">Teléfono</label>' +
+        '<input id="md-tel" type="tel" style="display:block;width:100%;height:38px;padding:8px 10px;border-radius:8px;font-size:0.88rem;background:#1f1f1f;color:#fff;border:1px solid #444;box-sizing:border-box;" value="' + tel.replace(/"/g, '&quot;') + '" placeholder="Teléfono"></div>' +
+        '<div><label style="display:block;font-size:0.78rem;color:#d4af37;margin-bottom:4px;font-weight:700;">Tarifas y Notas</label>' +
+        '<textarea id="md-notas" style="display:block;width:100%;min-height:76px;padding:8px 10px;border-radius:8px;background:#1f1f1f;color:#fff;border:1px solid #444;font-size:0.85rem;box-sizing:border-box;resize:vertical;" placeholder="Tarifas de mensajería o notas...">' + notas.replace(/</g, '&lt;') + '</textarea></div>' +
         '</div>',
       confirmButtonText: '💾 Guardar Datos',
       confirmButtonColor: '#d4af37',
