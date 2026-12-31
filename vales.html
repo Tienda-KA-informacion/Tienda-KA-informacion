@@ -3465,5 +3465,21 @@
       }, 1600);
     }
   </script>
+  <script>
+    (function () {
+      function forzarVistaMovilVales() {
+        var isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        var w = window.innerWidth || document.documentElement.clientWidth || 430;
+        if (window.self === window.top && isTouch && w > 500) {
+          document.documentElement.style.zoom = (w / 430).toFixed(4);
+        } else {
+          document.documentElement.style.zoom = '1';
+        }
+      }
+      forzarVistaMovilVales();
+      window.addEventListener('resize', forzarVistaMovilVales);
+      window.addEventListener('orientationchange', forzarVistaMovilVales);
+    })();
+  </script>
 </body>
 </html>
