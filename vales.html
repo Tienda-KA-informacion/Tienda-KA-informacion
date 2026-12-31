@@ -810,10 +810,10 @@
     <!-- ==================== OPCIÓN 2: VALE RECOGER EN EL LOCAL ==================== -->
     <div id="view-recoger" class="vale-card" style="display:none;">
       <div class="vale-header-title">
-        <span>📝 Factura (Recoger en el Local)</span>
-        <div class="emoji-preview-badge" onclick="rotarEmojiAleatorio()" title="Toca para cambiar emoji">
-          <span id="badge-emoji-r">✨</span>
-          <span class="text">Aleatorio</span>
+        <span>🏪 Factura (Recoger en el Local)</span>
+        <div class="emoji-preview-badge" title="Emoji obligatorio para Recoger en el Local" style="cursor:default;">
+          <span id="badge-emoji-r">🏪</span>
+          <span class="text">Obligatorio</span>
         </div>
       </div>
 
@@ -1054,12 +1054,13 @@
     function aplicarNuevoEmoji(emoji) {
       currentEmoji = emoji || obtenerEmojiAleatorio();
       document.querySelectorAll('.dynamic-emoji').forEach(el => {
-        el.textContent = currentEmoji;
+        // En Recoger en el Local el emoji 🏪 es estrictamente obligatorio
+        el.textContent = el.closest('#view-recoger') ? '🏪' : currentEmoji;
       });
       const badgeM = document.getElementById('badge-emoji-m');
       const badgeR = document.getElementById('badge-emoji-r');
       if (badgeM) badgeM.textContent = currentEmoji;
-      if (badgeR) badgeR.textContent = currentEmoji;
+      if (badgeR) badgeR.textContent = '🏪';
     }
 
     function rotarEmojiAleatorio() {
