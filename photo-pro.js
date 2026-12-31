@@ -970,6 +970,12 @@
       var km = turf.distance(LA_PALMA_COORDS, [lng, lat], { units: 'kilometers' });
       kmTxt = km.toFixed(1) + ' km desde La Palma';
     }
+    var rumbo = '';
+    if (window.geolib && typeof geolib.getCompassDirection === 'function') {
+      try {
+        rumbo = geolib.getCompassDirection({ latitude: 23.0638, longitude: -82.3661 }, { latitude: lat, longitude: lng });
+      } catch (e) {}
+    }
     var plusCode = '';
     if (window.OpenLocationCode && typeof OpenLocationCode.encode === 'function') {
       try { plusCode = OpenLocationCode.encode(lat, lng, 10); } catch (e) {}
@@ -981,7 +987,7 @@
       box.innerHTML =
         '<div style="color:#d4af37;font-weight:800;margin-bottom:4px;">📍 Localización Exacta (La Habana)</div>' +
         '<div style="color:#eee;font-size:0.8rem;margin-bottom:4px;">' + label + '</div>' +
-        (kmTxt ? '<div style="color:#4CAF50;font-size:0.8rem;font-weight:700;">📏 Distancia: ' + kmTxt + '</div>' : '') +
+        (kmTxt ? '<div style="color:#4CAF50;font-size:0.8rem;font-weight:700;">📏 ' + kmTxt + (rumbo ? ' · 🧭 Rumbo ' + rumbo : '') + '</div>' : '') +
         (plusCode ? '<div style="color:#90caf9;font-size:0.78rem;font-weight:700;margin-top:2px;">🎯 Plus Code (GPS): ' + plusCode + '</div>' : '') +
         (tarifa ? '<div style="color:#d4af37;font-size:0.84rem;font-weight:800;margin-top:4px;">💰 Tarifa sugerida (' + tarifa.municipio + '): ' + tarifa.precio + '</div>' : '') +
         '<a href="https://www.google.com/maps?q=' + lat + ',' + lng + '" target="_blank" style="display:inline-block;margin-top:6px;color:#64b5f6;font-size:0.78rem;text-decoration:underline;">Abrir en Google Maps ↗</a>';
