@@ -338,28 +338,6 @@
   ],
   "electrodomesticos": [
     {
-      "id": "prod_9i8cx1lhg",
-      "name": "Calentador de agua Saco",
-      "description": "💰 $110",
-      "image": "productos_nuevos/thumb_1779126603647_or8r.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779126603647_or8r.webp",
-        "productos_nuevos/thumb_1779126603647_or8r.webp",
-        "productos_nuevos/thumb_1779126603647_or8r.webp",
-        "productos_nuevos/thumb_1779126603647_or8r.webp"
-      ],
-      "caracteristicas": [
-        "Marca: Saco",
-        "Tipo: Calentador de agua eléctrico de alta eficiencia",
-        "Voltaje: 110V / 220V (según instalación)",
-        "Seguridad: Termostato automático y protección contra sobrecalentamiento",
-        "Instalación: Compacto para montaje en pared",
-        "Garantía: Incluida · Producto nuevo en caja"
-      ]
-    },
-    {
       "id": "prod_6hrgpjtlx",
       "name": "Arrocera",
       "description": "💰 $27",
