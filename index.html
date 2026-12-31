@@ -81,8 +81,11 @@
       <span id="offline-status-text">En línea</span>
     </span>
     <div style="display:inline-flex;align-items:center;gap:6px;">
-      <button id="btn-cache-offline" onclick="descargarCatalogoOffline()" style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#d4af37;padding:4px 10px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
-        <i class="fa-solid fa-cloud-arrow-down"></i> Guardar Fotos Offline
+      <button id="btn-update-main" onclick="actualizarAppPrincipal()" title="Buscar y aplicar actualizaciones de la app principal" style="background:#1c1c1c;border:1px solid #d4af37;color:#d4af37;padding:4px 8px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+        <i class="fa-solid fa-rotate"></i> Actualizar
+      </button>
+      <button id="btn-cache-offline" onclick="descargarCatalogoOffline()" style="background:rgba(212,175,55,0.16);border:1px solid #d4af37;color:#d4af37;padding:4px 8px;border-radius:6px;font-size:0.74rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Offline
       </button>
       <button id="btn-vault-manage" onclick="gestionarBovedaOffline()" title="Gestionar / Vaciar Bóveda Offline" style="background:#1c1c1c;border:1px solid #444;color:#ccc;padding:4px 8px;border-radius:6px;font-size:0.74rem;cursor:pointer;">
         <i class="fa-solid fa-sliders"></i>
