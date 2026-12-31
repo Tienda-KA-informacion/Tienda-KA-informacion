@@ -1,7 +1,7 @@
 {
   "name": "Primera Mano - Información de Gestores",
   "short_name": "Gestores PM",
-  "description": "Plataforma oficial informativa y de geolocalización de entregas de Primera Mano para gestores.",
+  "description": "Plataforma oficial informativa, geolocalización de entregas y generador de vales de Primera Mano para gestores.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
