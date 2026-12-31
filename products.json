@@ -338,28 +338,6 @@
   ],
   "electrodomesticos": [
     {
-      "id": "prod_6lcfscbqa",
-      "name": "Power Bank 20000 mAH",
-      "description": "💰 $20",
-      "image": "productos_nuevos/thumb_1779126169363_u0hy.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779126169363_u0hy.webp",
-        "productos_nuevos/thumb_1779126169363_u0hy.webp",
-        "productos_nuevos/thumb_1779126169363_u0hy.webp",
-        "productos_nuevos/thumb_1779126169363_u0hy.webp"
-      ],
-      "caracteristicas": [
-        "Capacidad: 20,000 mAh de alta densidad",
-        "Carga: Carga rápida USB + panel solar de respaldo",
-        "Extras: Linterna LED integrada de alto brillo",
-        "Resistencia: Carcasa reforzada a prueba de golpes, agua y polvo",
-        "Compatibilidad: Celulares, tablets, audífonos y cámaras",
-        "Garantía: Incluida"
-      ]
-    },
-    {
       "id": "prod_omnv74ff2",
       "name": "Inversor 3000w. 72 V",
       "description": "💰 $120",
