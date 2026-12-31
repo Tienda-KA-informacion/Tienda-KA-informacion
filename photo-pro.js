@@ -629,4 +629,27 @@
       toast('error', 'Error comprimiendo: ' + err.message);
     }
   };
+  // 11. GESTOS TÁCTILES SWIPE EN FOTOS (Hammer.js 2.0.8)
+  window.addEventListener('DOMContentLoaded', function () {
+    var imgBox = document.getElementById('product-detail-img-container');
+    if (imgBox && window.Hammer) {
+      var mc = new Hammer(imgBox);
+      mc.on('swipeleft', function () {
+        if (typeof productoActual === 'undefined' || !productoActual) return;
+        var fotos = obtenerFotosProducto(productoActual);
+        if (fotos.length > 1 && typeof cambiarFotoDetalle === 'function') {
+          var next = (fotoActualIndex + 1) % fotos.length;
+          cambiarFotoDetalle(next, fotos);
+        }
+      });
+      mc.on('swiperight', function () {
+        if (typeof productoActual === 'undefined' || !productoActual) return;
+        var fotos = obtenerFotosProducto(productoActual);
+        if (fotos.length > 1 && typeof cambiarFotoDetalle === 'function') {
+          var prev = (fotoActualIndex - 1 + fotos.length) % fotos.length;
+          cambiarFotoDetalle(prev, fotos);
+        }
+      });
+    }
+  });
 })();
