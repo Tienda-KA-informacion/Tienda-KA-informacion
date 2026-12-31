@@ -1,0 +1,278 @@
+// =========================================================================
+//  PHOTO PRO & OFFLINE ENGINE (Primera Mano - APK Web Sin Internet)
+//  Bibliotecas: JSZip, FileSaver, Viewer.js, Fuse.js, SweetAlert2,
+//               LocalForage (IndexedDB) y html2canvas
+// =========================================================================
+
+(function () {
+  var viewerInstance = null;
+
+  // Configurar LocalForage (IndexedDB)
+  if (window.localforage) {
+    localforage.config({
+      name: 'PrimeraManoGestoresDB',
+      storeName: 'catalogo_offline'
+    });
+  }
+
+  // Indicador de estado Online / Offline
+  function actualizarEstadoRed() {
+    var dot = document.getElementById('offline-dot');
+    var txt = document.getElementById('offline-status-text');
+    if (!dot || !txt) return;
+    if (navigator.onLine) {
+      dot.style.background = '#25D366';
+      dot.style.boxShadow = '0 0 8px #25D366';
+      txt.textContent = 'En línea';
+    } else {
+      dot.style.background = '#ffaa00';
+      dot.style.boxShadow = '0 0 8px #ffaa00';
+      txt.textContent = 'Modo Offline';
+    }
+  }
+  window.addEventListener('online', actualizarEstadoRed);
+  window.addEventListener('offline', actualizarEstadoRed);
+  window.addEventListener('DOMContentLoaded', actualizarEstadoRed);
+
+  function toast(icon, title) {
+    if (window.Swal) {
+      Swal.fire({
+        toast: true,
+        position: 'top',
+        icon: icon,
+        title: title,
+        showConfirmButton: false,
+        timer: 2200,
+        background: '#151515',
+        color: '#fff'
+      });
+    } else {
+      console.log(title);
+    }
+  }
+
+  // 1. ZOOM HD con Viewer.js (pellizcar, rotar, pantalla completa)
+  window.abrirZoomHD = function () {
+    var img = document.getElementById('product-detail-img');
+    if (!img || !img.src) return;
+    if (!window.Viewer) {
+      window.open(img.src, '_blank');
+      return;
+    }
+    if (viewerInstance) {
+      viewerInstance.destroy();
+      viewerInstance = null;
+    }
+    viewerInstance = new Viewer(img, {
+      inline: false,
+      navbar: false,
+      title: true,
+      toolbar: {
+        zoomIn: 1,
+        zoomOut: 1,
+        oneToOne: 1,
+        reset: 1,
+        rotateLeft: 1,
+        rotateRight: 1
+      },
+      hidden: function () {
+        if (viewerInstance) {
+          viewerInstance.destroy();
+          viewerInstance = null;
+        }
+      }
+    });
+    viewerInstance.show();
+  };
+
+  // Click directo en la foto grande abre Zoom HD
+  window.addEventListener('DOMContentLoaded', function () {
+    var img = document.getElementById('product-detail-img');
+    if (img) {
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', function () {
+        window.abrirZoomHD();
+      });
+    }
+  });
+
+  // 2. DESCARGAR TODAS LAS FOTOS DEL PRODUCTO EN ZIP (JSZip + FileSaver)
+  window.descargarTodasFotosZip = async function () {
+    if (typeof productoActual === 'undefined' || !productoActual) return;
+    var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(productoActual) : [];
+    if (!fotos.length) {
+      toast('warning', 'Este producto no tiene fotos');
+      return;
+    }
+
+    if (!window.JSZip || !window.saveAs) {
+      toast('error', 'Bibliotecas ZIP aún cargando...');
+      return;
+    }
+
+    var nombreBase = (productoActual.name || 'producto')
+      .replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '')
+      .replace(/\s+/g, '_')
+      .substring(0, 40);
+
+    if (window.Swal) {
+      Swal.fire({
+        title: 'Empaquetando fotos...',
+        text: 'Preparando ' + fotos.length + ' foto(s) en ZIP',
+        allowOutsideClick: false,
+        background: '#151515',
+        color: '#fff',
+        didOpen: function () { Swal.showLoading(); }
+      });
+    }
+
+    try {
+      var zip = new JSZip();
+      var added = 0;
+      for (var i = 0; i < fotos.length; i++) {
+        var url = fotos[i];
+        var resp = await fetch(url);
+        if (!resp.ok) continue;
+        var blob = await resp.blob();
+        var ext = (url.split('.').pop() || 'webp').split('?')[0].toLowerCase();
+        if (ext.length > 5) ext = 'webp';
+        zip.file(nombreBase + '_foto_' + (i + 1) + '.' + ext, blob);
+        added++;
+      }
+
+      if (added === 0) throw new Error('No se pudieron leer las fotos');
+      var zipBlob = await zip.generateAsync({ type: 'blob' });
+      saveAs(zipBlob, nombreBase + '_fotos.zip');
+      if (window.Swal) Swal.close();
+      toast('success', 'ZIP descargado (' + added + ' fotos)');
+    } catch (err) {
+      if (window.Swal) Swal.close();
+      toast('error', 'Error creando ZIP: ' + err.message);
+    }
+  };
+
+  // 3. EXPORTAR FICHA COMPLETA COMO IMAGEN PNG (html2canvas + FileSaver)
+  window.descargarFichaImagen = async function () {
+    var target = document.getElementById('product-detail-content');
+    if (!target || !window.html2canvas) {
+      toast('warning', 'Generador de ficha no disponible');
+      return;
+    }
+
+    toast('info', 'Generando ficha PNG...');
+    try {
+      var canvas = await html2canvas(target, {
+        backgroundColor: '#0d0d0d',
+        useCORS: true,
+        scale: 2
+      });
+      canvas.toBlob(function (blob) {
+        if (!blob) return;
+        var nombre = (typeof productoActual !== 'undefined' && productoActual && productoActual.name)
+          ? productoActual.name.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '').replace(/\s+/g, '_').substring(0, 40)
+          : 'ficha_producto';
+        if (window.saveAs) {
+          saveAs(blob, nombre + '_ficha.png');
+        } else {
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = nombre + '_ficha.png';
+          a.click();
+        }
+        toast('success', 'Ficha PNG descargada');
+      }, 'image/png');
+    } catch (err) {
+      toast('error', 'No se pudo generar la ficha');
+    }
+  };
+
+  // 4. PRE-CACHEAR TODO EL CATÁLOGO DE FOTOS PARA USO 100% SIN INTERNET
+  window.descargarCatalogoOffline = async function () {
+    if (!('caches' in window)) {
+      toast('error', 'Tu navegador no soporta caché offline');
+      return;
+    }
+
+    try {
+      var resp = await fetch('./products.json');
+      var data = await resp.json();
+
+      // Guardar catálogo en IndexedDB (LocalForage)
+      if (window.localforage) {
+        await localforage.setItem('products_json', data);
+        await localforage.setItem('last_offline_sync', new Date().toISOString());
+      }
+
+      // Recolectar todas las URLs de imágenes
+      var urlsSet = new Set();
+      function recolectar(obj) {
+        if (!obj) return;
+        if (typeof obj === 'string') {
+          if (/\.(webp|png|jpg|jpeg|gif)(\?.*)?$/i.test(obj)) {
+            urlsSet.add(obj);
+          }
+          return;
+        }
+        if (Array.isArray(obj)) {
+          obj.forEach(recolectar);
+          return;
+        }
+        if (typeof obj === 'object') {
+          Object.keys(obj).forEach(function (k) { recolectar(obj[k]); });
+        }
+      }
+      recolectar(data);
+
+      var urls = Array.from(urlsSet);
+      var total = urls.length;
+      if (total === 0) {
+        toast('info', 'Catálogo guardado para uso offline');
+        return;
+      }
+
+      if (window.Swal) {
+        Swal.fire({
+          title: 'Guardando fotos offline...',
+          html: '<div id="swal-offline-prog" style="color:#d4af37;font-weight:700;">0 / ' + total + ' fotos</div>',
+          allowOutsideClick: false,
+          background: '#151515',
+          color: '#fff',
+          didOpen: function () { Swal.showLoading(); }
+        });
+      }
+
+      var cache = await caches.open('pm-fotos-offline-v5');
+      var ok = 0;
+      var batchSize = 6;
+      for (var i = 0; i < urls.length; i += batchSize) {
+        var batch = urls.slice(i, i + batchSize);
+        await Promise.all(batch.map(async function (u) {
+          try {
+            var existing = await cache.match(u);
+            if (!existing) {
+              var r = await fetch(u);
+              if (r && r.ok) await cache.put(u, r);
+            }
+            ok++;
+          } catch (e) {}
+        }));
+        var progEl = document.getElementById('swal-offline-prog');
+        if (progEl) progEl.textContent = ok + ' / ' + total + ' fotos';
+      }
+
+      if (window.Swal) {
+        Swal.fire({
+          icon: 'success',
+          title: '¡Listo para usar sin internet!',
+          text: 'Se guardaron ' + ok + ' fotos y el catálogo completo en tu teléfono.',
+          confirmButtonColor: '#d4af37',
+          background: '#151515',
+          color: '#fff'
+        });
+      }
+    } catch (err) {
+      if (window.Swal) Swal.close();
+      toast('error', 'Error guardando offline: ' + err.message);
+    }
+  };
+})();
