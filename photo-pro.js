@@ -1,5 +1,5 @@
 // =========================================================================
-//  PHOTO PRO & OFFLINE ENGINE (Primera Mano - APK Web Sin Internet)
+//  PHOTO PRO & OFFLINE ENGINE (Tienda K&A - APK Web Sin Internet)
 //  Bibliotecas: JSZip, FileSaver, Viewer.js, Fuse.js, SweetAlert2,
 //               LocalForage (IndexedDB) y html2canvas
 // =========================================================================
@@ -467,7 +467,7 @@
         } catch (e) {}
       }
 
-      var texto = '📦 ' + productoActual.name + '\n💰 ' + (productoActual.description || '') + '\n✨ Primera Mano';
+      var texto = '📦 ' + productoActual.name + '\n💰 ' + (productoActual.description || '') + '\n✨ Tienda K&A';
       if (navigator.canShare && navigator.canShare({ files: [finalFile] })) {
         await navigator.share({
           title: productoActual.name,
@@ -508,7 +508,7 @@
       doc.setTextColor(0, 0, 0);
       doc.setFontSize(18);
       doc.setFont(undefined, 'bold');
-      doc.text('PRIMERA MANO - FICHA DE PRODUCTO', 105, 14, { align: 'center' });
+      doc.text('TIENDA K&A - FICHA DE PRODUCTO', 105, 14, { align: 'center' });
 
       // Título y precio
       doc.setTextColor(212, 175, 55);
@@ -547,7 +547,7 @@
       doc.setTextColor(210, 210, 210);
       doc.setFontSize(11);
       doc.setFont(undefined, 'normal');
-      var desc = productoActual.descripcion_larga || 'Producto disponible en Primera Mano.';
+      var desc = productoActual.descripcion_larga || 'Producto disponible en Tienda K&A.';
       var descLines = doc.splitTextToSize(desc, 180);
       doc.text(descLines, 15, y);
 
@@ -815,7 +815,7 @@
       window.location.reload();
     }
   };
-  // 15. MIS DATOS DEL GESTOR EN LA PANTALLA PRINCIPAL (Sincronizado 100% con Vales PM vía localStorage)
+  // 15. MIS DATOS DEL GESTOR EN LA PANTALLA PRINCIPAL (Sincronizado 100% con Vales K&A vía localStorage)
   function actualizarEtiquetaGestor() {
     var el = document.getElementById('main-gestor-nombre');
     if (el) {
@@ -870,7 +870,7 @@
         sessionStorage.setItem('gestor_notas_tarifas_backup', res.value.notas);
       }
       actualizarEtiquetaGestor();
-      toast('success', 'Datos guardados (sincronizados con Vales PM)');
+      toast('success', 'Datos guardados (sincronizados con Vales K&A)');
     }
   };
   // 16. TARIFAS OFICIALES DE MENSAJERÍA EN VIVO (Cargadas desde config-web.json editable en localhost)
