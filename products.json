@@ -338,28 +338,6 @@
   ],
   "electrodomesticos": [
     {
-      "id": "prod_dsl8ggw8a",
-      "name": "Pesas 200 kg con batería",
-      "description": "💰 $100",
-      "image": "productos_nuevos/thumb_1779125394815_n41c.webp",
-      "options": [],
-      "isAgotado": false,
-      "images": [
-        "productos_nuevos/thumb_1779125394815_n41c.webp",
-        "productos_nuevos/thumb_1779125394815_n41c.webp",
-        "productos_nuevos/thumb_1779125394815_n41c.webp",
-        "productos_nuevos/thumb_1779125394815_n41c.webp"
-      ],
-      "caracteristicas": [
-        "Capacidad Máxima: 200 kg",
-        "Alimentación: Batería recargable integrada + corriente 110V",
-        "Pantalla: Display digital LED de alta visibilidad (peso, precio, importe)",
-        "Plataforma: Acero reforzado plegable de alta resistencia",
-        "Uso: Ideal para negocios, almacenes y agromercados",
-        "Garantía: Incluida"
-      ]
-    },
-    {
       "id": "prod_adipad7hq",
       "name": "Cocina infrarroja 3500W",
       "description": "💰 $32",
