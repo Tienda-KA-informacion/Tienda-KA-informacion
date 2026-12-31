@@ -275,4 +275,103 @@
       toast('error', 'Error guardando offline: ' + err.message);
     }
   };
+
+  // 5. DESCARGAR CATEGORÍA COMPLETA EN ZIP (JSZip + FileSaver + SweetAlert2)
+  window.descargarCategoriaZip = async function (secKey, secTitulo) {
+    if (typeof productosData === 'undefined' || !productosData[secKey]) return;
+    if (!window.JSZip || !window.saveAs) {
+      toast('error', 'Bibliotecas ZIP aún cargando...');
+      return;
+    }
+
+    var productos = productosData[secKey];
+    var items = [];
+    productos.forEach(function (p) {
+      var fotos = typeof obtenerFotosProducto === 'function' ? obtenerFotosProducto(p) : [];
+      fotos.forEach(function (url, idx) {
+        items.push({ name: p.name || 'producto', url: url, idx: idx + 1 });
+      });
+    });
+
+    if (!items.length) {
+      toast('warning', 'No hay fotos en esta categoría');
+      return;
+    }
+
+    if (window.Swal) {
+      Swal.fire({
+        title: 'Empaquetando ' + secTitulo,
+        html: '<div id="swal-cat-prog" style="color:#d4af37;font-weight:700;">0 / ' + items.length + ' fotos</div>',
+        allowOutsideClick: false,
+        background: '#151515',
+        color: '#fff',
+        didOpen: function () { Swal.showLoading(); }
+      });
+    }
+
+    try {
+      var zip = new JSZip();
+      var added = 0;
+      for (var i = 0; i < items.length; i++) {
+        try {
+          var r = await fetch(items[i].url);
+          if (!r.ok) continue;
+          var blob = await r.blob();
+          var base = items[i].name.replace(/[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ\s_-]/g, '').replace(/\s+/g, '_').substring(0, 35);
+          var ext = (items[i].url.split('.').pop() || 'webp').split('?')[0].toLowerCase();
+          if (ext.length > 5) ext = 'webp';
+          zip.file(base + '_' + items[i].idx + '.' + ext, blob);
+          added++;
+          var el = document.getElementById('swal-cat-prog');
+          if (el) el.textContent = added + ' / ' + items.length + ' fotos';
+        } catch (e) {}
+      }
+
+      if (added === 0) throw new Error('No se pudieron descargar fotos');
+      var zipBlob = await zip.generateAsync({ type: 'blob' });
+      saveAs(zipBlob, 'PrimeraMano_' + secKey + '_fotos.zip');
+      if (window.Swal) Swal.close();
+      toast('success', 'Categoría descargada (' + added + ' fotos)');
+    } catch (err) {
+      if (window.Swal) Swal.close();
+      toast('error', 'Error: ' + err.message);
+    }
+  };
+
+  // 6. BÚSQUEDA DIFUSA INTELIGENTE OFFLINE (Fuse.js)
+  var fuseIndex = null;
+  window.inicializarIndiceFuse = function (data) {
+    if (!window.Fuse || !data) return;
+    var todos = [];
+    Object.keys(data).forEach(function (secKey) {
+      if (Array.isArray(data[secKey])) {
+        data[secKey].forEach(function (p) {
+          todos.push({ id: String(p.id), name: p.name || '', description: p.description || '', descripcion_larga: p.descripcion_larga || '' });
+        });
+      }
+    });
+    fuseIndex = new Fuse(todos, {
+      keys: ['name', 'description', 'descripcion_larga'],
+      threshold: 0.35,
+      ignoreLocation: true
+    });
+  };
+
+  // Mejorar filtrarProductos con Fuse.js (tolera errores de escritura y acentos)
+  var originalFiltrar = window.filtrarProductos;
+  window.filtrarProductos = function () {
+    var input = document.getElementById('buscar-producto');
+    var q = input ? input.value.trim() : '';
+    if (!q || !fuseIndex) {
+      if (typeof originalFiltrar === 'function') originalFiltrar();
+      return;
+    }
+    var resultados = fuseIndex.search(q);
+    var idsMatch = new Set(resultados.map(function (r) { return r.item.id; }));
+    var cards = document.querySelectorAll('.producto');
+    cards.forEach(function (card) {
+      var id = card.getAttribute('data-id');
+      card.style.display = idsMatch.has(String(id)) ? '' : 'none';
+    });
+  };
 })();
